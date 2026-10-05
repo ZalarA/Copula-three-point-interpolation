@@ -1,0 +1,7 @@
+PASS: two-row and four-row cancellations, s order 123
+PASS: two-row and four-row cancellations, s order 132
+PASS: two-row and four-row cancellations, s order 213
+PASS: two-row and four-row cancellations, s order 231
+PASS: two-row and four-row cancellations, s order 312
+PASS: two-row and four-row cancellations, s order 321
+PASS: all original, reduced, and local inequalities in the numerical example.

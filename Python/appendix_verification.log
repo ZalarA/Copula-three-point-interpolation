@@ -1,0 +1,5 @@
+PASS: dimension 3, 10 cases; all printed inequalities and counts match the certificates.
+PASS: dimension 4, 24 cases; all printed inequalities and counts match the certificates.
+PASS: dimension 5, 42 cases; all printed inequalities and counts match the certificates.
+PASS: dimension 6, 83 cases; all printed inequalities and counts match the certificates.
+PASS: complete appendix tables for dimensions 3 through 6.
