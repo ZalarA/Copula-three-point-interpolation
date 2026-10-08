@@ -1,5 +1,7 @@
 module ThreePointsCopula
 
+export orbit
+
 """
     order_orbits(d, k)
 
@@ -34,6 +36,25 @@ function orbit(R)
     end
 
     return seen
+end
+
+"""
+    R_n = next_order_matrix(R)
+
+Find the first order matrix after `R` in lexicographic order. The order matrix has permutation vectors as rows.
+Return `nothing` if it is the last matrix.
+"""
+function next_order_matrix(R)
+    R = copy(R)
+    d, k = size(R)
+    for i in d:-1:1
+        p = next_per(R[i, :])
+        if p !== nothing
+            R[i, :] = p
+            return R
+        end
+    end
+   return nothing 
 end
 
 """
