@@ -31,11 +31,25 @@ end
     @test ThreePointsCopula.min_representative(orbit_n) == [1 2 3; 1 3 2]
 end
 
-@testset "Orbits" begin
+@testset "Orbits d=2, k=3" begin
     orbits = ThreePointsCopula.order_matrix_orbits(2, 3)
-    a = sort!(collect(orbits), by = orbit -> vec(ThreePointsCopula.min_representative(orbit)'))
-    @test length(orbits) == 5 
-    @test ThreePointsCopula.min_representative(a[2]) == [1 2 3; 1 3 2]
-    @test ThreePointsCopula.min_representative(a[end]) == [1 2 3; 3 2 1]
+    @test length(orbits) == 6
+    @test ThreePointsCopula.orbit([1 2 3; 1 3 2]) ∈ orbits
+    @test ThreePointsCopula.orbit([1 2 3; 3 2 1]) ∈ orbits
+    rep = [ThreePointsCopula.min_representative(orbit) for orbit in orbits]
+    rep = sort!(rep, by=R->vec(R'))
+    @test rep == [
+        [1 2 3; 1 2 3], [ 1 2 3; 1 3 2], [1 2 3; 2 1 3], 
+        [1 2 3; 2 3 1], [1 2 3; 3 1 2], [1 2 3; 3 2 1]]
+end
+
+@testset "Orbits d=3, k=3" begin
+    orbits = ThreePointsCopula.order_matrix_orbits(3, 3)
+    @test length(orbits) == 10 
+    
+    rep = [ThreePointsCopula.min_representative(orbit) for orbit in orbits]
+    rep = sort!(rep, by=R->vec(R'))
+    @test rep[1] == [1 2 3; 1 2 3; 1 2 3]
+    @test rep[end] == [1 2 3; 2 3 1; 3 1 2]
 end
 
