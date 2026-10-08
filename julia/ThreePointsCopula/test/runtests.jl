@@ -7,6 +7,16 @@ using ThreePointsCopula, Test
     @test ThreePointsCopula.next_per([5, 4, 3, 2, 1]) == nothing
 end
 
+@testset "Next permutation n=3" begin
+    p = [1, 2, 3]
+    perms = Vector{Vector{Int}}()
+    while p !== nothing
+        push!(perms, p)
+        p = ThreePointsCopula.next_per(p)
+    end
+    @test perms == [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
+end
+
 @testset "All permutations" begin
     @test orbit([1 2 3; 1 2 3]) == Set([
         [1 2 3; 1 2 3], [1 3 2; 1 3 2], 
@@ -20,27 +30,39 @@ end
         ])
 end
 
-@testset "Next order matrix" begin
+@testset "Next order matrix 2x3" begin
     @test ThreePointsCopula.next_order_matrix([1 2 3; 1 2 3]) == [1 2 3; 1 3 2]
 end
 
-@testset "Next orbit" begin
-    orbit = ThreePointsCopula.orbit([1 2 3; 1 2 3])
-    orbit_n = ThreePointsCopula.next_orbit(orbit)
-    @test length(orbit_n) == 6
-    @test ThreePointsCopula.min_representative(orbit_n) == [1 2 3; 1 3 2]
+@testset "Next order matrix 3x3" begin
+    R = [1 2 3; 1 2 3; 1 2 3]
+    i = 0
+    while R !== nothing
+        i += 1
+        R = ThreePointsCopula.next_order_matrix(R)
+        println(R)
+    end
+    @test i == 6^3
 end
+
 
 @testset "Orbits d=2, k=3" begin
     orbits = ThreePointsCopula.order_matrix_orbits(2, 3)
-    @test length(orbits) == 6
+    @test length(orbits) == 5
     @test ThreePointsCopula.orbit([1 2 3; 1 3 2]) ∈ orbits
     @test ThreePointsCopula.orbit([1 2 3; 3 2 1]) ∈ orbits
     rep = [ThreePointsCopula.min_representative(orbit) for orbit in orbits]
     rep = sort!(rep, by=R->vec(R'))
     @test rep == [
         [1 2 3; 1 2 3], [ 1 2 3; 1 3 2], [1 2 3; 2 1 3], 
-        [1 2 3; 2 3 1], [1 2 3; 3 1 2], [1 2 3; 3 2 1]]
+        [1 2 3; 2 3 1], [1 2 3; 3 2 1]]
+end
+
+@testset "Orbit sizes d=3, k=3" begin
+  orbits = collect(ThreePointsCopula.order_matrix_orbits(3, 3))
+  sort!(orbits, by=orbit->vec(ThreePointsCopula.min_representative(orbit)'))
+  sizes = [length(orbit) for orbit in orbits]
+  @test sum(sizes) == 6^3
 end
 
 @testset "Orbits d=3, k=3" begin

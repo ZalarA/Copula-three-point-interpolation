@@ -11,43 +11,26 @@ If `\$x^{(r_1)}_i \\le x^{(r_2)}\\ldots \\le x^{(r_k)}\$`  then `\$ [r_1, r_2,\\
 `i-`th row of the order matrix. The orbit correspond to permutations of rows and columns of the 
 the order matrix. 
 """
-function order_matrix_orbits(d, k)
+function order_matrix_orbits(d::Int, k::Int)
     R = zeros(Int, d, k)
     for i in 1:d
-        R[i, :] = 1:k
+        R[i, :] = collect(1:k)
     end
     orbit_n = orbit(R)
-    orbits = Set{Set{Matrix{Int}}}()
-    while orbit_n !== nothing
-        push!(orbits, orbit_n)
-        orbit_n = next_orbit(orbit_n)
-    end
-    return orbits
-end
-
-"""
-    orbit_n = next_orbit(orbit)
-
-Generate orbit of order matrices that has the canonical 
-"""
-function next_orbit(orbit)
-    mr = min_representative(orbit)
-    R = mr
+    orbits = [orbit_n]
+    all_matrices = copy(orbit_n)
     while R !== nothing
-        R = next_order_matrix(R)
-        if R === nothing
-            return nothing
-        end
-        if (R ∈ orbit)
-            continue
+        while R ∈ all_matrices
+            R = next_order_matrix(R)
+            if R === nothing
+                return orbits
+            end
         end
         orbit_n = ThreePointsCopula.orbit(R)
-        mr_n = min_representative(orbit_n)
-        if vec(mr_n') > vec(mr')
-           return orbit_n
-        end
+        union!(all_matrices, orbit_n)
+        push!(orbits, orbit_n)
     end
-    nothing
+    return orbits
 end
 
 """
@@ -97,6 +80,9 @@ function next_order_matrix(R)
         if p !== nothing
             R[i, :] = p
             return R
+        else
+            # reset permutations in later rows to identity
+            R[i, :] = collect(1:k)
         end
     end
    return nothing 
