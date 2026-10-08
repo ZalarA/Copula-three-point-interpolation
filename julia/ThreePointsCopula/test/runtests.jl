@@ -40,7 +40,6 @@ end
     while R !== nothing
         i += 1
         R = ThreePointsCopula.next_order_matrix(R)
-        println(R)
     end
     @test i == 6^3
 end
@@ -62,7 +61,14 @@ end
   orbits = collect(ThreePointsCopula.order_matrix_orbits(3, 3))
   sort!(orbits, by=orbit->vec(ThreePointsCopula.min_representative(orbit)'))
   sizes = [length(orbit) for orbit in orbits]
-  @test sum(sizes) == 6^3
+  @test sizes == [6, 18, 18, 18, 18, 18, 36, 36, 36, 12]
+  minimals = [ThreePointsCopula.min_representative(orbit) for orbit in orbits]
+  @test minimals == [
+      [1 2 3; 1 2 3; 1 2 3], [1 2 3; 1 2 3; 1 3 2], [1 2 3; 1 2 3; 2 1 3],
+      [1 2 3; 1 2 3; 2 3 1], [1 2 3; 1 2 3; 3 1 2], [1 2 3; 1 2 3; 3 2 1],
+      [1 2 3; 1 3 2; 2 1 3], [1 2 3; 1 3 2; 2 3 1], [1 2 3; 2 1 3; 3 1 2],
+      [1 2 3; 2 3 1; 3 1 2]
+      ]
 end
 
 @testset "Orbits d=3, k=3" begin
