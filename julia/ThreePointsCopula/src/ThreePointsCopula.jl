@@ -12,4 +12,58 @@ the order matrix.
 function order_orbits(d, k)
 end
 
-end # module ThreePointsCopula
+"""
+    list = orbit(R)
+
+Generate the orbit of the order matrix `R` given by acting of the product of symmetric 
+groups by permuting row and columns of `R`.
+"""
+function orbit(R)
+    d, k = size(R)
+    seen = Set{Matrix{Int}}()
+
+    σ = collect(1:k)
+    while σ !== nothing
+        relabeled = σ[R]                  # relabel the points: entry R[i,j] -> σ[R[i,j]]
+        ρ = collect(1:d)
+        while ρ !== nothing
+            push!(seen, relabeled[ρ, :])  # permute the rows (coordinates)
+            ρ = next_per(ρ)
+        end
+        σ = next_per(σ)
+    end
+
+    return seen
+end
+
+"""
+    p_n = next_per(p)
+
+Finds the next permutation vector in lexicographical order. If `p` is the largest permutation Vector
+returns `nothing`. Permutation vector of dimension `d` is a vector with numbers from 1 to d
+in any order.
+"""
+function next_per(p)
+     d = length(p)
+     q = collect(p)  # copy, so the input is never mutated
+ 
+     # 1. find the largest i with q[i] < q[i+1]
+     i = d - 1
+     while i >= 1 && q[i] >= q[i+1]
+         i -= 1
+     end
+     i == 0 && return nothing  # q is non-increasing: the last permutation
+ 
+     # 2. find the largest j > i with q[j] > q[i]
+     j = d
+     while q[j] <= q[i]
+         j -= 1
+     end
+ 
+     # 3. swap, then reverse the suffix after position i
+     q[i], q[j] = q[j], q[i]
+     reverse!(view(q, i+1:d))
+     return q
+end
+end 
+# module ThreePointsCopula

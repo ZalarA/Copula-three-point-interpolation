@@ -2,3 +2,9 @@ name = "ThreePointsCopula"
 uuid = "6a3567ae-edf2-4db0-a300-10924444d801"
 version = "0.1.0"
 authors = ["Martin Vuk <martin.vuk@agilicity.com>"]
+
+[deps]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[compat]
+Test = "1.11.0"
