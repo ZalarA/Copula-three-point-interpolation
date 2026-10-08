@@ -1,0 +1,4 @@
+name = "ThreePointsCopula"
+uuid = "6a3567ae-edf2-4db0-a300-10924444d801"
+version = "0.1.0"
+authors = ["Martin Vuk <martin.vuk@agilicity.com>"]
