@@ -4,7 +4,15 @@ version = "0.1.0"
 authors = ["Martin Vuk <martin.vuk@agilicity.com>"]
 
 [deps]
+CDDLib = "3391f64e-dcde-5f30-b752-e11513730f60"
+Polyhedra = "67491407-f73d-577b-9b50-8179a7c68029"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [compat]
+CDDLib = "0.10.4"
+Polyhedra = "0.8.2"
+Printf = "1.11.0"
+Random = "1.11.0"
 Test = "1.11.0"
