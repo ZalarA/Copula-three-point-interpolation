@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite the article
+  "Multivariate copulas with given values at three arbitrary points"
+  as given in preferred-citation.
+title: "Copula three point interpolation: verification code"
+abstract: >-
+  Python and Julia programs that verify, in exact arithmetic, the
+  computer-assisted parts of the article "Multivariate copulas with given
+  values at three arbitrary points": the facet calculations of the data
+  polytopes in dimensions two to six, the coordinate-merging projection
+  lemma, and the worked examples.
+type: software
+authors:
+  - given-names: Martin
+    family-names: Vuk
+  - given-names: Aljaž
+    family-names: Zalar
+repository-code: "https://github.com/ZalarA/Copula-three-point-interpolation"
+keywords:
+  - copula
+  - quasi-copula
+  - finite interpolation
+  - checkerboard copula
+  - Fréchet–Hoeffding bounds
+  - double description
+  - Farkas' lemma
+preferred-citation:
+  type: article
+  title: "Multivariate copulas with given values at three arbitrary points"
+  authors:
+    - given-names: Matjaž
+      family-names: Omladič
+    - given-names: Martin
+      family-names: Vuk
+    - given-names: Aljaž
+      family-names: Zalar
+  year: 2026
+  status: preprint
