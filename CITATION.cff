@@ -14,8 +14,10 @@ type: software
 authors:
   - given-names: Martin
     family-names: Vuk
+    affiliation: "Faculty of Computer and Information Science, University of Ljubljana, Slovenia"
   - given-names: Aljaž
     family-names: Zalar
+    affiliation: "Faculty of Computer and Information Science, University of Ljubljana, Slovenia; Institute of Mathematics, Physics and Mechanics, Ljubljana, Slovenia"
 repository-code: "https://github.com/ZalarA/Copula-three-point-interpolation"
 keywords:
   - copula
@@ -31,9 +33,12 @@ preferred-citation:
   authors:
     - given-names: Matjaž
       family-names: Omladič
+      affiliation: "Faculty of Mathematics and Physics, University of Ljubljana, Slovenia; Institute of Mathematics, Physics and Mechanics, Ljubljana, Slovenia"
     - given-names: Martin
       family-names: Vuk
+      affiliation: "Faculty of Computer and Information Science, University of Ljubljana, Slovenia"
     - given-names: Aljaž
       family-names: Zalar
+      affiliation: "Faculty of Computer and Information Science, University of Ljubljana, Slovenia; Institute of Mathematics, Physics and Mechanics, Ljubljana, Slovenia"
   year: 2026
   status: preprint
