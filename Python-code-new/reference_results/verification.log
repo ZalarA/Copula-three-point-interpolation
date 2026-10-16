@@ -1,0 +1,32 @@
+PASS d=2, case 1/5: 16 facets (fresh DD).
+PASS d=2, case 2/5: 17 facets (fresh DD).
+PASS d=2, case 3/5: 17 facets (fresh DD).
+PASS d=2, case 4/5: 17 facets (fresh DD).
+PASS d=2, case 5/5: 16 facets (fresh DD).
+PASS d=3, case 1/4: 28 facets (fresh DD).
+PASS d=3, case 2/4: 32 facets (fresh DD).
+PASS d=3, case 3/4: 29 facets (fresh DD).
+PASS d=3, case 4/4: 31 facets (fresh DD).
+PASS d=4, case 1/4: 43 facets (fresh DD).
+PASS d=4, case 2/4: 38 facets (fresh DD).
+PASS d=4, case 3/4: 44 facets (fresh DD).
+PASS d=4, case 4/4: 45 facets (fresh DD).
+PASS d=5, case 1/1: 56 facets (fresh DD).
+PASS d=6, case 1/1: 67 facets (fresh DD).
+PASS s order 123: 47 DD rays and 536 exact identities.
+PASS s order 132: 47 DD rays and 536 exact identities.
+PASS s order 213: 47 DD rays and 536 exact identities.
+PASS s order 231: 47 DD rays and 536 exact identities.
+PASS s order 312: 47 DD rays and 536 exact identities.
+PASS s order 321: 47 DD rays and 536 exact identities.
+PASS: two-row and four-row cancellations, s order 123
+PASS: two-row and four-row cancellations, s order 132
+PASS: two-row and four-row cancellations, s order 213
+PASS: two-row and four-row cancellations, s order 231
+PASS: two-row and four-row cancellations, s order 312
+PASS: two-row and four-row cancellations, s order 321
+PASS: original, reduced, and local numerical interpolation criteria.
+PASS: the Section 5 baseline implication.
+PASS: all worked examples.
+PASS: shortened tables; all 76 additional constituents reproduced exactly.
+PASS: all computations completed; results in <repository>/results

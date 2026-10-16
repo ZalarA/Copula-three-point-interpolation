@@ -1,0 +1,22 @@
+{
+  "check_examples.py": "f9173a1c40da2d54f3fefa8e6457882a9f5d63964dead7fff348f15692facabe",
+  "compute_extreme_rays.py": "fc35174e1268035ae7940ed4852baf3662aac9a65b05bdb3a9a12552e0ab0c55",
+  "compute_merging_rays.py": "687490718490c077d620daf4c62d4d1301ef267bc51ffb1867ad7412eed8a676",
+  "copula_verification/__init__.py": "a0683299ec736ea91f4eadfcc196b884a59842640a639d3c3489e62e6dc5a0d6",
+  "copula_verification/criterion.py": "02346b18d2c9fa93a4c06aec6711dc766becc8dd271c83c4fd3d7066d67ee377",
+  "copula_verification/exact.py": "fb6685792ddde7760b528fd15758f185840bb8af8200954f3447eb2bd1e47914",
+  "copula_verification/examples.py": "21c1d1973bab69c74dd30776facea8260f317fa2b55b0ab9dde4370f9e99001d",
+  "copula_verification/io.py": "e01e810b41fafac65d8f8426c12e521868ab10d6d2511912b745808e50fad9b8",
+  "copula_verification/orders.py": "54c530a98305e3f2cf807877d443e6f390ec5895ea68ac8754743f8c96407869",
+  "copula_verification/polytope.py": "268f451dff2e39bc1d72f618b918402d19836e58bbfb16acbd5bdad277fc8c4b",
+  "copula_verification/projection.py": "f097ccc1455a4fbf635f21f39b84b95190497ebc1e157b7ed809572cb3101285",
+  "copula_verification/tables.py": "dd7ea45ecb4f4c5a6917c7e004ae1d384d1485a3b6913105a29c5827eb506d38",
+  "copula_verification/verification.py": "ddfb872e6fab0d75cb2dbb5d0c4717b2aa6a1fe40ff9afb1759028db148e9be8",
+  "examples/__init__.py": "41a0e0535d1205c414724eb0d5635b251518a66341c569ce9d0653384f5d4807",
+  "examples/canonical_example.py": "3e206aa9b9c5a6c222fd1efa8b88080cb028084b864ff3c0df90dce14df22fc1",
+  "examples/criterion_example.py": "7b270ba5939fac5977772c7076b9eed94a6723e9034cdf43c4fb78212f9e12c9",
+  "generate_order_classes.py": "a66063cbdb4a72b43dd20ba3eef8da2c0b7d867a28528393aa2cbfe4b0d20e05",
+  "generate_tables.py": "ef2f0e3a183babf566d0122eb53256919e9815c0a59fbbcf0176e3119dd54a66",
+  "run_all.py": "220e2532dd1a411e802d391c690965ad091ea86b3f44eba66c1913d8d1f42377",
+  "tests/test_core.py": "2e5fcd2b9d1f336db3d8ff804400ab56e86e079d218958a8f24b03f0c8e209d1"
+}
