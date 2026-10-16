@@ -1,0 +1,35 @@
+{
+  "facet_reference_sources": {
+    "base_certificate.json": "c0544cf240f2c650fb3848e94cc596a46c1695617d3810200e04589d3be32417",
+    "appendix_certificate.json": "eaabd1c3f98de083897d4f4bfc333e41857a8e668c40fa8b617956fbbcd416c6"
+  },
+  "projection_source_sha256": "cfc1a6162edd42e07c0ea715132ebf3e815efd5541def08dfc3f40b7d31b0799",
+  "revised_manuscript_sha256": "8a9a5bcf65cc6b1446771aa67c9412c672362ebe9a1f4dad758f8a1fa44c628e",
+  "original_to_revised_cases": {
+    "2": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "3": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "4": [
+      21,
+      22,
+      23,
+      24
+    ],
+    "5": [
+      42
+    ],
+    "6": [
+      83
+    ]
+  }
+}
