@@ -1,0 +1,2190 @@
+\documentclass[a4paper,10pt]{amsart}
+
+% Release of the verification code cited in the manuscript.
+\newcommand{\coderepo}{https://github.com/ZalarA/Copula-three-point-interpolation}
+\newcommand{\codetag}{v1.0.0}
+\newcommand{\codedoi}{XXXXXXX}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage{placeins}
+\usepackage{aliascnt}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+
+\geometry{a4paper,margin=2.7cm}
+\allowdisplaybreaks
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{Proposition}
+\aliascntresetthe{proposition}
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{Lemma}
+\aliascntresetthe{lemma}
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{Corollary}
+\aliascntresetthe{corollary}
+
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{corollary}{Corollary}{Corollaries}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\crefname{example}{Example}{Examples} 
+\Crefname{example}{Example}{Examples}
+
+\newcounter{proofstep}
+\newcommand{\proofstep}[2]{%
+  \par\Needspace{6\baselineskip}\medskip\refstepcounter{proofstep}%
+  \noindent\textbf{Step \theproofstep: #2.}\label{#1}\quad}
+\crefname{proofstep}{Step}{Steps}
+\Crefname{proofstep}{Step}{Steps}
+
+\usepackage{booktabs,array,longtable}
+\setcounter{MaxMatrixCols}{30}
+\renewcommand{\arraystretch}{1.12}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Om}{\Omega}
+\newcommand{\inter}{\bigcap_{i=1}^d}
+\newcommand{\mat}[1]{\begin{pmatrix}#1\end{pmatrix}}
+\DeclareMathOperator{\vecop}{vec}
+\newcommand{\bfx}{\textbf{x}}
+\newcommand{\bfq}{\textbf{q}}
+\newcommand{\bfm}{\textbf{m}}
+\newcommand{\bfv}{\textbf{v}}
+\newcommand{\Adeltar}{A_{\Delta R}}
+\newcommand{\polytope}{\mathcal{P}}
+
+
+
+
+
+\hypersetup{hypertexnames=false,
+ pdftitle={Multivariate copulas with given values at three arbitrary points}}
+\title[Multivariate copulas with given values at three points]
+{Multivariate copulas with\\given values at three arbitrary points}
+\author{Matja\v z Omladi\v c}
+\address{Matja\v z Omladi\v c,
+Faculty of Mathematics and Physics, University of Ljubljana  \& Institute of Mathematics, Physics and Mechanics, Ljubljana, Slovenia.} 
+\email{matjaz@omladic.net}
+\author{Martin Vuk}
+\address{Martin Vuk, 
+Faculty of Computer and Information Science, University of Ljubljana.}
+\email{martin.vuk@fri.uni-lj.si}
+\author{Alja\v z Zalar}
+\address{Alja\v z Zalar, 
+Faculty of Computer and Information Science, University of Ljubljana  \& 
+Faculty of Mathematics and Physics, University of Ljubljana  \&
+Institute of Mathematics, Physics and Mechanics, Ljubljana, Slovenia.}
+\email{aljaz.zalar@fri.uni-lj.si}
+\thanks{All authors acknowledge financial support from the Slovenian
+Research and Innovation Agency (M.~Omladi\v{c}: research core funding
+No.~P1-0448; M.~Vuk: grant No.~J1-60011; A.~Zalar: research core funding
+No.~P1-0288 and grants Nos.~J1-60011, and J1-70017).}
+\date{\today}
+\keywords{Copula, quasi-copula, finite interpolation, checkerboard copula,
+Fr\'echet--Hoeffding bounds, double description, Farkas' lemma}
+\subjclass[2020]{Primary 62H05, 60A99; Secondary 60E05, 90C05.}
+
+
+\begin{document}
+\begin{abstract}
+We characterize the values that a multivariate copula can attain at three
+arbitrary points of the unit cube, in every dimension $d\geq2$.
+In addition to the one-point Fr\'echet--Hoeffding bounds and the
+directed pairwise difference bounds, the criterion requires three
+upper inequalities and one lower inequality involving all three
+prescribed values. These four
+additional inequalities are redundant in dimension two.
+Necessity follows from elementary probability inequalities. Sufficiency
+combines exact finite facet calculations with a coordinate-merging lemma
+that preserves the criterion in arbitrary dimension. The sufficiency proof is computer-assisted, with reproducible
+verification using exact arithmetic. 
+\end{abstract}
+\maketitle
+
+
+
+
+\section{Introduction}\label{sec:intro}
+A copula is a multivariate distribution function with uniform margins on
+$[0,1]$. By inserting arbitrary univariate distribution functions into a
+copula, one obtains a multivariate distribution function with those
+margins. Conversely, Sklar's theorem \cite{Sklar1959229}, established in
+1959, states that every multivariate distribution function can be
+represented in this way. This separation of the marginal distributions
+from their dependence structure has made copulas a fundamental tool of
+dependence modeling; see \cite{durante2015principles,Nel05}.
+
+Quasi-copulas, introduced by Alsina, Nelsen, and Schweizer in 1993
+\cite{Als93}, retain several basic properties of copulas but may assign
+negative volumes to boxes. Consequently, they need not be distribution
+functions and do not in general admit the same probabilistic
+interpretation. Nevertheless, they arise naturally as pointwise lower
+and upper bounds of families of copulas. For $d\geq2$, the Fr\'echet--Hoeffding bounds
+illustrate this distinction: the pointwise supremum $M_d$ of all
+$d$-copulas is always a copula, whereas their pointwise infimum $W_d$
+is a copula only in dimension two and is a proper quasi-copula for
+$d\geq3$ \cite{durante2015principles,Nel05}.
+
+The survey by Arias-Garc\'ia, Mesiar, and De Baets
+\cite{ARIASGARCIA20201}, published in 2020, brings together the main
+results on quasi-copulas and formulates six open problems. Of particular
+relevance here is Open Problem~2, which asks whether the sharp bounds
+for quasi-copulas with a prescribed value at one point are also sharp
+for copulas. Klement, Kokol Bukov\v{s}ek, Omladi\v{c}, Saminger-Platz,
+and Stopar \cite{Klement2023} answered this question affirmatively and
+proved that every multivariate quasi-copula agrees with some copula at
+any two prescribed points. The corresponding trivariate interpolation
+result had previously been established by De Baets, De Meyer,
+Fern\'andez-S\'anchez, and \'Ubeda-Flores \cite{DeBaets2013} using
+linear programming.
+
+Passing from two prescribed points to three changes the situation.
+In dimension two, Mardani-Fard, Sadooghi-Alvandi, and Shishebor
+\cite{Mardani2010} proved that the values of a quasi-copula at any
+three points can still be interpolated by a copula. In dimension three,
+De Baets et al.\ \cite{DeBaets2013} gave counterexamples to this
+statement. Thus the one-point Fr\'echet--Hoeffding bounds and the
+pairwise conditions that characterize quasi-copula interpolation no
+longer suffice for copula interpolation. This leads to the problem
+studied in the present paper: to characterize the values that a copula
+can attain at three arbitrary points in every dimension.
+
+Our main result, \cref{thm:three}, gives a necessary and sufficient
+criterion for this interpolation problem for every $d\geq2$. In
+addition to the one-point bounds and directed pairwise difference
+bounds, it requires three upper inequalities and one lower inequality
+involving all three prescribed values. These four additional
+inequalities are redundant in dimension two. The criterion is symmetric
+in the three points and applies to all coordinate-order configurations,
+including boundary coordinates, and repeated points. Whenever
+the criterion holds, an interpolating checkerboard copula can be
+constructed on the grid generated by the prescribed points.
+
+Necessity follows from elementary probability inequalities. The proof
+of sufficiency is computer-assisted: the supplied Python and Julia code \cite{Code} computes
+complete facet descriptions for the finite base cases and verifies
+exact rational certificates for the coordinate-merging argument.
+The central step, \cref{lem:merge}, shows that two coordinate columns
+with the same ordering of the three point labels can be replaced by
+one while preserving the interpolation requirements. There are only
+six such orders, so a pair of equally ordered columns exists whenever
+$d\geq7$. The gluing construction in \cref{lem:merge-glue} restores the two
+original coordinates. Together, these two lemmas provide the induction
+step in the proof of \cref{thm:three}, completed in
+Section~\ref{sec:configurations}.
+
+The paper is organized as follows. Section~\ref{sec:prelim} recalls the
+quasi-copula interpolation criterion and formulates copula interpolation
+as a finite mass problem and as membership in a data polytope
+(\cref{lem:mass-copula,lem:data-polytope}). In Section~\ref{sec:three}, we
+state the main result (\cref{thm:three}) and describe the computer-assisted
+verification. Section~\ref{sec:merging} proves the coordinate-merging and
+gluing lemmas. Section~\ref{sec:configurations} contains the proof of
+\cref{thm:three}: separate subsections treat dimensions three through six
+and list the coordinate-order representatives and their additional facets.
+The final subsection proves necessity, completes the induction in arbitrary
+dimension, and establishes the checkerboard construction and its support bound.
+%Finally, Appendix~\ref{app:verification} describes the supplied programs
+%and certificates and explains how to reproduce the exact calculations.
+
+
+\section{Finite interpolation and checkerboard extensions}\label{sec:prelim}
+
+In this section we introduce the notation and formulate the finite
+interpolation problem. We first recall the criterion for quasi-copula
+interpolation (\cref{lem:quasi}). We then show that copula interpolation
+is equivalent to the existence of nonnegative cell masses satisfying
+the marginal and interpolation constraints, and that every such family
+of masses collected into a mass tensor yields a checkerboard interpolant (\cref{lem:mass-copula}). Finally,
+we express these constraints as membership in a polytope whose vertices
+depend only on the coordinate orderings (\cref{lem:data-polytope}).
+This formulation provides the basis for the facet computations below.
+
+An \emph{$d$-copula} is the joint distribution function of $d$ random
+variables, each uniform on $[0,1]$. An \emph{$d$-quasi-copula} is a grounded,
+coordinatewise nondecreasing map $Q\colon[0,1]^d\to[0,1]$ with uniform margins
+and satisfying, for all points
+$\mathbf{x}=(x_1,x_2,\ldots,x_d)$ and
+$\mathbf{y}=(y_1,y_2,\ldots,y_d)$ in $[0,1]^d$,
+\[
+ |Q(\mathbf{x})-Q(\mathbf{y})|\leq\sum_{i=1}^d|x_i-y_i|.
+\]
+Groundedness means that $Q(\mathbf{x})=0$ if some $x_i=0$. Uniform margins mean
+\[Q(1,\ldots,1,t,1,\ldots,1)=t.\]
+Every copula is a quasi-copula: changing a single threshold from $s$ to
+$t\geq s$ changes the corresponding joint probability by at most $t-s$.
+We use the componentwise order, so $\mathbf{x}\leq \mathbf{y}$ means $x_i\leq y_i$ for every
+$i$. Componentwise minimum and maximum are denoted by $\mathbf{x}\wedge \mathbf{y}$ and
+$\mathbf{x}\vee \mathbf{y}$. Put
+\begin{align*}
+ W_d(\mathbf{x})&=\max\left\{0,\sum_{i=1}^d x_i-d+1\right\},
+ &M_d(\mathbf{x})&=\min_i x_i,\\
+ D(\mathbf{x},\mathbf{y})&=\sum_{i=1}^d(x_i-y_i)_+,
+ &a_+&=\max(a,0).
+\end{align*}
+
+The following lemma characterizes finite data admitting a quasi-copula
+interpolant in terms of the Fr\'echet--Hoeffding bounds and directed
+pairwise inequalities; see \cite[Proposition~3.1]{OVZ}.
+
+\begin{lemma}\label{lem:quasi}
+Let $\mathbf{x}^{(p)}=(x_1^{(p)},\ldots,x_d^{(p)})\in[0,1]^d$ for
+$p=1,\ldots,k$, and let $\mathbf{q} = (q_1,\ldots,q_k)\in\R^k$.
+There exists a quasi-copula $Q$ with $Q(\mathbf{x}^{(p)})=q_p$ for every $p$ if and only if
+\begin{align}
+ W_d(\mathbf{x}^{(p)})&\leq q_p\leq M_d(\mathbf{x}^{(p)}) &&(1\leq p\leq k),\label{eq:FH}\\
+ q_a-q_b &\leq D(\mathbf{x}^{(a)},\mathbf{x}^{(b)})
+&& (1\leq a,b\leq k,\ a\ne b).\label{eq:pair}
+\end{align}
+\end{lemma}
+
+We would like to find what constraints additional to \eqref{eq:FH} and \eqref{eq:pair} are needed, so there exists a copula that interpolates the given data $(\mathbf{x}^{(1)},\ldots, \mathbf{x}^{(k)})\in\R^{d\times k}$ and $\mathbf{q} = (q_1,\ldots,q_k)\in\R^k$.
+
+\begin{definition}
+We call the interpolation data $(\mathbf{x}^{(1)},\ldots, \mathbf{x}^{(k)}, \mathbf{q})\in ([0,1]^d)^k\times \R^k$ for $k$ points \emph{copula admissible} or simply \emph{admissible} if there exists a copula $C:[0,1]^d\to [0,1]$ that interpolates the given data:
+\[
+C(\mathbf{x}^{(p)})=q_p; \quad p=1,\ldots, k.
+\]
+\end{definition}
+
+The goal of this article is to describe the set of all copula admissible data for 3 points. To do that we will describe all the possible values of any copula on any discrete grid induced by any three given points.
+
+\subsection{The induced grid}
+
+For $k$ prescribed points, choose in each coordinate $i$ a permutation
+$\pi_i$ of $\{1,\ldots,k\}$ such that
+\[
+ x_i^{(\pi_i(1))}\leq x_i^{(\pi_i(2))}\leq\cdots\leq x_i^{(\pi_i(k))}.
+\]
+Set $t_{i0}=0$, $t_{i,k+1}=1$, and
+\begin{equation}
+\label{eq:positions}
+ t_{ij}=x_i^{(\pi_i(j))}
+\end{equation}
+ 
+The coordinates $t_{ij}$ determine a rectangular grid on $[0,1]^d$ with nodes indexed by multi-indices $a\in\{0, 1, \ldots, k+1\}^d$
+\begin{equation}
+    \textbf{t}^{(a)} = (t_{1,a_1}, \ldots, t_{d,a_d}).
+\end{equation}
+All of the original points $\bfx^{(1)}, \ldots \bfx^{(k)}$ are also nodes on the induced grid
+\begin{equation}
+\label{eq:points-as-nodes}
+ \bfx^{(p)} = \textbf{t}^{\textbf{r}^{(p)}};\qquad \textbf{r}^{(p)}=(r_{1p},\ldots, r_{dp})\in \{1, \ldots, k\}^d\textrm{ for }r_{i,\pi_i(j)} = j.
+\end{equation}
+The number $r_{ip}$ records the position (rank) assigned to the label $p$ in the ordering of the coordinate $i$.
+The positions $r_{ij}$  form the \emph{position matrix}
+\begin{equation}
+\label{eq:position-matrix}
+ R=[r_{ij}]_{i=1, \ldots, d,j=1,\ldots, k}.
+\end{equation}
+
+The columns of $R$ are the multi-indices $\textbf{r}^{(j)}, j=1,\ldots, k$. The rows of $R$ are permutations of numbers $1,\ldots,k$.
+
+The grid consists of
+$k+1$ bands $J_{ij}$ in each coordinate $i$, with widths $\delta_{ij}$
+\begin{equation}
+ J_{ij}=[t_{i,j-1},t_{ij}),\qquad
+ \delta_{ij}=t_{ij}-t_{i,j-1},
+ \qquad j=1,\ldots,k+1.
+\end{equation}
+Labels corresponding to equal coordinate values may be ordered
+arbitrarily, where the bands between successive equal values have length zero. 
+We use the grid to split the half open unit cube $[0, 1)^d$ into a union of disjoint half open boxes (cells):
+\begin{equation}
+    \label{eq:bands-boxes}
+ B_a=\prod_{i=1}^d J_{i,a_i},\quad a\in\{1,\ldots,k+1\}^d.
+\end{equation}
+Note that the node $\mathbf{t}^{(a)}$ is the upper right corner of the cell $B_a$ and that is completely defined by the multi-indices $a$ and the matrix of the grid widths $\Delta = [\delta_{ij}]_{\substack{i=1, \ldots, d,\\ j=1,\ldots, k}}$.
+We retain only the first $k$ band widths in $\Delta$, since
+$
+ \delta_{i,k+1}=1-\sum_{j=1}^k\delta_{ij}.
+$
+
+\subsection{The mass tensor and the checkerboard copula}
+For any copula $C$, denote by
+$c_a=C(\mathbf{t}^{(a)})$ its value at the grid node
+$\mathbf{t}^{(a)}$, for $a\in\{0,\ldots,k+1\}^d$.
+In particular, the prescribed values satisfy
+$q_p=c_{\mathbf{r}^{(p)}}$. Let $m_a$ be the probability mass of the box $B_a$ (for $a\in\{1, \ldots, k+1\}^d$). Since the margins are uniform, the probability mass of the borders defining the grid are zero and the mass of $B_a$ is the same as the mass of its closure. The numbers $m_a$ can be calculated in terms of alternating sum of the values of the copula at the
+vertices of the box $B_a$:
+\begin{equation}
+\label{eg:delta-by-mass}
+m_a = \sum_{b: b\in\{0, 1\}^d} (-1)^{\|b\|_1} c_{a - b}.
+\end{equation}
+The inverse also holds. For $a\in\{1, \ldots, k+1\}^d$ the values $q_a$ are 
+determined by the masses $m_a$:
+\begin{equation}
+\label{eq:value-by-mass}
+c_a = \sum_{\substack{b: b_i\le a_i\\ i=1,\ldots, d}} m_b.
+\end{equation}
+Since the margins are uniform, the widths $\delta_{ij}$ are also determined by the masses $m_a$:
+\begin{equation}
+\delta_{ij} = \sum_{a: a_i=j} m_a.
+\end{equation}
+We will call the tensor $M = [m_a]_{a\in\{1, \ldots, k+1\}^d}\in\R^{(k+1)^{d}}$ the \emph{mass tensor} and its vectorization $\bfm = \vecop{M}$ the \emph{mass vector} of the copula $C$ on the given grid. 
+
+The mass tensor completely determines the grid as well as values of the copula at the grid nodes. The following lemma will prove that any tensor with nonnegative values that sum to 1 is a mass tensor of a copula on some grid.
+
+\begin{lemma}\label{lem:mass-copula}
+Let $M=[m_a]_{a\in\{1,\ldots,k+1\}^d}$ be a tensor such that 
+\begin{eqnarray}
+    \label{eq:m-positive}
+    m_a \ge 0& \forall a\in\{1, \ldots, k+1\}^d,\\
+    \label{eq:sum-m-1}
+    \sum_{a\in\{1, \ldots, k+1\}^d} m_a = 1. &
+\end{eqnarray}
+Then there exists a grid on $[0, 1]^d$ defined by the widths of the bands $\Delta = [\delta_{ij}]_{\substack{i=1\ldots,d,\\j=1\ldots, k}}$ and a checkerboard copula $C$ such that 
+\begin{eqnarray}
+\label{eq:bandwidth-by-mass}
+\delta_{ij} &=& \sum_{a: a_i = j} m_a
+\quad \text{for \(i=1,\ldots,d\) and \(j=1,\ldots,k+1\)},
+\\
+\label{eq:delta-by-mass}
+t_{ij} &=& \sum_{p\le j} \delta_{ip}
+\quad \text{for \(i=1,\ldots,d\) and \(j=1,\ldots,k+1\)},\\
+\label{eq:copula-by-mass}
+C(\mathbf{t}^{(a)}) &=& \sum_{\substack{b: b_i\le a_i\\ i=1,\ldots, d}} m_b;\quad \mathbf{t}^{(a)} = (t_{1, a_1}, \ldots, t_{d,a_d})
+\quad \text{for $a\in\{1, \ldots, k+1\}^d$}.
+\end{eqnarray}
+\end{lemma}
+\begin{proof}
+Summing \eqref{eq:bandwidth-by-mass} over $j=1,\ldots,k+1$,
+for any fixed $i$, gives
+\[
+ \sum_{j=1}^{k+1}\delta_{ij}
+ =
+ \sum_{a\in\{1,\ldots,k+1\}^d}m_a
+ =1
+\]
+by \eqref{eq:sum-m-1}. Thus the nonnegative widths
+$\delta_{ij}$ define a grid on $[0,1]^d$, with node
+coordinates given by \eqref{eq:delta-by-mass}.
+The grid defines the bands $J_{ij}$ and cells $B_a$ as defined in \eqref{eq:bands-boxes}. Denote by
+\[
+ |B_a|=\prod_{i=1}^d\delta_{i,a_i}
+\]
+the $d$-dimensional Lebesgue measure of $B_a$.
+If $\delta_{i,a_i}=0$ for some $i$, nonnegativity and the corresponding
+marginal equality imply $m_a=0$. Thus every cell of zero volume has
+zero mass.
+
+For an interval $J=[s,t)$ of positive length, the function
+\[
+ \ell_J(z)=\min\{1,\max\{0,(z-s)/(t-s)\}\},
+\]
+is the distribution function of the uniform probability measure on $J$.
+Distribute each mass $m_a$ uniformly over its cell whenever $|B_a|>0$.
+For $\mathbf{z}=(z_1,\ldots,z_d)\in[0,1]^d$, the resulting
+distribution function and density are
+\begin{eqnarray}
+\label{eq:checker-copula}
+ C(\mathbf{z})&=\sum_{a:\,|B_a|>0}
+          m_a\prod_{i=1}^d\ell_{J_{i,a_i}}(z_i),\\
+\label{eq:checker-density}
+ f(\mathbf{z})&=\frac{m_a}{|B_a|}
+       \qquad\bigl(\mathbf{z}\in\operatorname{int}(B_a),\ |B_a|>0\bigr).
+\end{eqnarray}
+Set $f=0$ on the grid boundaries; these have Lebesgue measure zero.
+Every denominator in \eqref{eq:checker-density} is therefore positive.
+
+For each band $J_{ij}$ of positive length, the $i$th marginal density
+on its interior is
+\[
+ \frac{\sum_{a:a_i=j}m_a}{\delta_{ij}}=1.
+\]
+Hence all margins are uniform, so $C$ is a copula.
+
+Finally, let $a\in\{0,\ldots,k+1\}^d$ be a grid-node index.
+For every cell index $b\in\{1,\ldots,k+1\}^d$ with $|B_b|>0$,
+all intervals $J_{i,b_i}$ have positive length, and
+\[
+ \ell_{J_{i,b_i}}(t_{i,a_i})
+ =
+ \begin{cases}
+  1, & b_i\leq a_i,\\
+  0, & b_i>a_i.
+ \end{cases}
+\]
+Indeed, in the first case $t_{i,a_i}\geq t_{i,b_i}$,
+whereas in the second case $t_{i,a_i}\leq t_{i,b_i-1}$.
+Therefore, \eqref{eq:checker-copula} gives
+\[
+ C(\mathbf{t}^{(a)})
+ =
+ \sum_{\substack{b:\,|B_b|>0\\
+                 b_i\leq a_i\ (i=1,\ldots,d)}}m_b
+ =
+ \sum_{\substack{b:\,b_i\leq a_i\\i=1,\ldots,d}}m_b,
+\]
+where the last equality uses the fact that every cell of zero
+volume has zero mass. This proves \eqref{eq:copula-by-mass}.
+\end{proof}
+
+\subsection{The data polytope} 
+\label{subsec:data-polytope}
+We now turn back to the interpolation problem. We want to describe the set of all admissible interpolation data $X=(\bfx^{(1)}, \ldots, \bfx^{(k)})\in\R^{d\times k}$ and $\bfq= (q_1, \ldots, q_k)\in \R^k$.  
+The interpolation points $\bfx^{(1)}, \ldots, \bfx^{(k)}$ can be expressed explicitly in terms of the grid widths $\Delta$ and 
+positions $r_{ip}$ defined in \eqref{eq:points-as-nodes} by the formulas \eqref{eq:points-as-nodes} and \eqref{eq:delta-by-mass}:
+\begin{equation}
+\label{eq:points-by-delta}
+    X(\Delta, R) = [x_{ip}]_{\substack{i=1,\ldots, d,\\ p=1,\ldots, k}}\qquad x_{ip} = \sum_{j\le r_{ip}} \delta_{ij}.
+\end{equation}
+We combine $\Delta$ and $\bfq$ into a single vector
+\begin{equation}
+    \xi(\Delta, \bfq)=\bigl((\delta_{ij})_{\substack{1\leq i\leq d\\1\leq j\leq k}},
+             q_1,\ldots,q_k\bigr)\in\R^{dk+k}.
+\end{equation}
+Denote by $\Delta(\xi)$ and $\bfq(\xi)$ the projections of $\xi$ to $\R^{d\times k}$ and $\R^k$ respectively. The interpolation points $X$ can be reconstructed from the vector $\xi$ via $X(\Delta(\xi), R)$.
+
+We fix the position matrix $R$ and consider the set of all admissible data with the given position matrix. For each $R$ we define the set of admissible data
+\begin{equation}
+    \polytope_R =\{\xi\in\R^{dk+k};\quad \xi\ge 0, \textrm{ and } (X(\Delta(\xi),R), \bfq(\xi))\textrm{ admits a copula interpolant}\}. 
+\end{equation}
+The lemma \ref{lem:mass-copula} allows us to express $\polytope_R$ in terms of the mass tensor.
+We will show that, for each position matrix $R$, the set
+$\polytope_R$ is the linear image of the probability simplex
+of mass vectors.
+% For each position matrix $R$, the set $\polytope_R$ is a convex polytope generated by the mass vector $\bfm$. 
+We vectorize $\Delta$ by listing its entries row by row,
+consistently with the ordering used in $\xi$:
+\[
+ \vecop(\Delta)
+ =
+ \bigl(\delta_{11},\ldots,\delta_{1k},
+       \delta_{21},\ldots,\delta_{2k},
+       \ldots,\delta_{d1},\ldots,\delta_{dk}\bigr)^\top.
+\]
+The marginal identities \eqref{eq:bandwidth-by-mass},
+restricted to the first $k$ bands, and the value identities
+\eqref{eq:value-by-mass}, evaluated at the prescribed nodes
+$\mathbf{r}^{(p)}$, give
+\begin{equation}
+    \vecop(\Delta) = A_\Delta \cdot \bfm,\qquad \bfq = A_R\cdot \bfm,
+\end{equation}
+where $A_\Delta$ is the cell-band incidence matrix, and $A_R$
+is the cell-value incidence matrix. In both matrices, columns
+are indexed by the cells $a\in\{1,\ldots,k+1\}^d$.
+The rows of $A_\Delta$ are indexed by the pairs $(i,j)$,
+where $1\leq i\leq d$ and $1\leq j\leq k$, while the rows
+of $A_R$ are indexed by the prescribed points $p=1,\ldots,k$.
+Their entries are
+\[
+ (A_\Delta)_{(i,j),a}=\boldsymbol{1}_{\{a_i=j\}},
+ \qquad
+ (A_R)_{p,a}=\prod_{i=1}^d
+                 \boldsymbol{1}_{\{a_i\leq r_{ip}\}}.
+\]
+Thus
+\[
+ A_\Delta\in\R^{dk\times(k+1)^d},
+ \qquad
+ A_R\in\R^{k\times(k+1)^d}.
+\]
+Combining these matrices gives
+\begin{equation}
+ \Adeltar=
+ \begin{bmatrix}
+  A_\Delta\\
+  A_R
+ \end{bmatrix}
+ \in\R^{(dk+k)\times(k+1)^d}.
+\end{equation}
+% where $A_\Delta$ is the cell-band incidence matrix
+% and $A_R$ is the cell-value incidence matrix. Both matrices describe the inclusion of the cells $B_a$ in the sets that are used to calculate the values of $\Delta$ and $\bfq$ respectively. The elements of both matrices are either $1$ or $0$, depending on whether the cell corresponding to row index is included in the calculation of the value corresponding to the column index.
+% Combine the $dk\times(k+1)^d$ matrix $A_\Delta$ and the $k\times (k+1)^d$ matrix $A_R$ into a single $(k+1)^d\times (dk +k)$ matrix 
+% \begin{equation}
+%     \Adeltar = \begin{bmatrix}
+%         A_\Delta\\
+%         A_R
+%     \end{bmatrix}.
+% \end{equation}
+The two matrix identities above combine into the single
+equation $\xi=\Adeltar\bfm$.
+For each cell index $a=(a_1,\ldots,a_d)\in\{1,\ldots,k+1\}^d$, denote by $\bfv^{(a)}$ the corresponding column of the matrix $\Adeltar$. If $n$ is the index of $m_a$ in the vectorization of the mass tensor $\bfm=\vecop(M)$, then
+\begin{equation}
+ \bfv^{(a)}=\Adeltar[:,n]\in\R^{dk+k}.
+ \label{eq:general-vertices}
+\end{equation}
+The first $dk$ coordinates, ordered first by $i$ and then
+by $j$, indicate which of the first $k$ marginal bands contain the cell. The last $k$ coordinates indicate which of the boxes
+$\prod_i[0,x_i^{(p)})$ contain it, according to the chosen band indices.
+Consequently, $m_a\bfv^{(a)}$ records the contribution of the cell mass $m_a$
+to these marginal masses and interpolation values. The final band in
+each coordinate is omitted because its mass is determined by the other
+$k$ band masses and total mass one.
+
+
+
+The following lemma applies to any positive integers $d$ and $k$ and
+will be used in both the bivariate and trivariate calculations.
+\begin{lemma}\label{lem:data-polytope}
+The set $\polytope_R$ is the convex hull of columns $\bfv^{(a)}$ of the matrix $\Adeltar$
+\begin{equation}
+ \polytope_R=\operatorname{conv}\{\bfv^{(a)}:a\in\{1,\ldots,k+1\}^d\} = \{\xi;\; \xi = \Adeltar\cdot \bfm, \; \bfm\ge 0, \, \textbf{1}^T\cdot \bfm = 1\}
+ \label{eq:polytope}
+\end{equation}
+
+More precisely, the coefficients of any convex representation
+$\xi=\sum_a m_a\bfv^{(a)}$ are cell masses of a checkerboard interpolant
+given by \eqref{eq:checker-copula}.
+\end{lemma}
+\begin{proof}
+We first prove that
+$\operatorname{conv}\{\bfv^{(a)}\}\subseteq\polytope_R$.
+If $\xi\in \operatorname{conv}\{\bfv^{(a)}\}$ then we can write it as convex combination 
+$\xi= \sum m_a\bfv^{(a)} = \Adeltar\cdot \bfm$ 
+for the vector $\bfm=[m_a]_{a\in\{1, \ldots, k+1\}^d}$. 
+Then $\vecop(\Delta(\xi))=A_\Delta\cdot\bfm$ and $\bfq(\xi)=A_R\cdot \bfm$.
+By \cref{lem:mass-copula}, these identities yield a checkerboard
+copula interpolating the data
+$(X(\Delta(\xi),R),\bfq(\xi))$. Hence $\xi\in\polytope_R$.
+
+Conversely, let $\xi\in\polytope_R$. Then $\xi\geq0$, and
+there exists a copula $C$ interpolating the data
+$(X(\Delta(\xi),R),\bfq(\xi))$. Write
+$\Delta(\xi)=[\delta_{ij}]$ and
+$X(\Delta(\xi),R)=[x_{ip}]$. Since each row of $R$
+is a permutation of $\{1,\ldots,k\}$ and the widths
+$\delta_{ij}$ are nonnegative, we have
+$
+ \sum_{j=1}^k\delta_{ij}
+ =\max_{1\leq p\leq k}x_{ip}
+ \leq1$
+ for
+ $i=1,\ldots,d$.
+Consequently,
+$
+ \delta_{i,k+1}
+ =1-\sum_{j=1}^k\delta_{ij}\geq0,
+$
+so these widths define a grid on $[0,1]^d$.
+
+Let $m_a$ be the probability mass assigned by $C$ to
+the corresponding cell $B_a$, and let
+$\bfm=[m_a]_{a\in\{1,\ldots,k+1\}^d}$ be the mass vector.
+Uniformity of the margins implies that the grid boundaries
+have probability zero. Hence,
+$\bfm\geq0$, $\textbf{1}^{\top}\bfm=1$.
+The marginal and interpolation identities give
+\[
+ \vecop(\Delta(\xi))=A_\Delta\bfm,
+ \qquad
+ \bfq(\xi)=A_R\bfm.
+\]
+Therefore,
+$
+ \xi=\Adeltar\bfm
+ =\sum_{a\in\{1,\ldots,k+1\}^d}m_a\bfv^{(a)},
+$
+which is a convex combination of the columns of $\Adeltar$.
+This proves the reverse inclusion.
+% Conversely, if $\xi\in\polytope_R$ then $\xi\ge 0$ and there exist a copula $C$ that interpolates data $(X(\xi, R), \bfq(\xi))$. That means that $X(\xi, R)\in [0,1]^d$ and since $\xi\ge 0$, the width matrix $\Delta(\xi)\in[0,1]^{d\times k}$ defines a proper grid on $[0,1]^d$. The mass vector $\bfm$ for the copula $C$ and the grid defined by $\Delta(\xi)$ satisfies the conditions $\bfm\ge 0$ and $\textbf{1}\cdot\bfm = 1$ and the fact that $C$ interpolates $X(\xi, R),\bfq(\xi)$ means that $\xi=\Adeltar\cdot \bfm$ and therefore a convex combination of columns of $\Adeltar$.    
+\end{proof}
+
+For fixed $R$, the vectors $\bfv^{(a)}$ depend only on the coordinate
+orderings. The polytope $\polytope_R$ therefore describes feasible band widths
+and prescribed values jointly; fixing the numerical interpolation
+points amounts to fixing the marginal-width coordinates of $\xi$.
+
+\section{The Statement of the Main Result}\label{sec:three}
+
+In this section we state our main result (\cref{thm:three}), which gives necessary and sufficient conditions for copula interpolation at three arbitrary points in every dimension $d\geq2$. The criterion consists of the quasi-copula interpolation conditions with four additional inequalities and guarantees a checkerboard interpolant with at most $3d+4$ cells of positive mass. The proof is given in Section~\ref{sec:configurations}, using the coordinate-merging and gluing lemmas of Section~\ref{sec:merging}. Separate subsections treat dimensions three through six, and Subsection~\ref{subsec:general-proof} establishes necessity and completes the proof in arbitrary dimension.
+
+Let $d\geq2$ and let $\mathbf{x}^{(p)}=(x_1^{(p)},\ldots,x_d^{(p)})\in[0,1]^d$
+for $p=1,2,3$. For distinct $a,b,c\in\{1,2,3\}$ define
+\begin{equation}
+ U_{(a,b),c}=M_d(\mathbf{x}^{(a)}\vee \mathbf{x}^{(b)})
+       +\sum_{i=1}^d\bigl(\min(x_i^{(a)},x_i^{(b)})-x_i^{(c)}\bigr)_+.
+ \label{eq:U}
+\end{equation}
+This expression is symmetric in $a,b$. Also put
+\begin{equation}
+ \ell_i=\min_{p=1,2,3}x_i^{(p)},\qquad
+ h_i=\max_{p=1,2,3}x_i^{(p)},\qquad
+ L=\sum_{i=1}^d(\ell_i+h_i)-(2d-2).\label{eq:L}
+\end{equation}
+
+\begin{theorem}\label{thm:three}
+Let $d\geq2$, let $\mathbf{x}^{(p)}=(x_1^{(p)},\ldots,x_d^{(p)})\in[0,1]^d$
+for $p=1,2,3$, and let $q_1,q_2,q_3\in\R$. A copula with
+$C(\mathbf{x}^{(p)})=q_p$ for $p=1,2,3$ exists if and only if the one-point bounds
+\eqref{eq:FH}, the directed pairwise bounds \eqref{eq:pair}, and the following
+four additional inequalities hold:
+\begin{align}
+ q_a+q_b-q_c&\leq U_{(a,b),c}
+ &&\bigl((a,b,c)\in\{(1,2,3),(1,3,2),(2,3,1)\}\bigr),\label{eq:triple-upper}\\
+ q_1+q_2+q_3&\geq L.\label{eq:triple-lower}
+\end{align}
+Equivalently, the data must admit a quasi-copula interpolant and satisfy
+\eqref{eq:triple-upper}--\eqref{eq:triple-lower}.
+Whenever they do, there is a checkerboard interpolant on the grid generated
+by the three points, with at most $3d+4$ cells of positive mass.
+For $d=2$, the four additional inequalities are redundant. 
+\end{theorem}
+
+For $d=2$, the interpolation criterion was established by
+Mardani-Fard, Sadooghi-Alvandi, and Shishebor
+\cite[Theorem~2.3]{Mardani2010}: the one-point bounds \eqref{eq:FH}
+and the directed pairwise bounds \eqref{eq:pair} are necessary and
+sufficient. Thus the four additional inequalities
+\eqref{eq:triple-upper}--\eqref{eq:triple-lower} are redundant in
+this dimension.
+
+The proof of sufficiency is computer-assisted in the following sense.
+For each coordinate-order configuration with pairwise
+distinct order strings in dimensions $d=3,4,5,6$,
+up to coordinate permutations and relabeling of the
+points, the supplied code \cite{Code} computes the
+complete facet description of the data polytope
+$\polytope_R$.
+This polytope describes all admissible
+combinations of grid-band widths and prescribed copula values.
+The computations verify that every facet inequality follows from
+the conditions of \cref{thm:three} and the nonnegativity of the
+grid-band widths. Together with the known bivariate case, these
+dimensions provide the finite base cases.
+
+For higher dimensions, the coordinate-merging argument in
+Section~\ref{sec:merging} replaces two equally ordered coordinates
+by a single coordinate with three auxiliary interpolation values.
+Eliminating these auxiliary values from the resulting interpolation
+constraints produces a finite family of projected inequalities
+involving only the original data. The supplied Python and Julia
+codes \cite{Code} verify, using exact rational arithmetic, that
+each projected inequality is a nonnegative rational linear
+combination of the original hypotheses and grid-order constraints.
+This establishes the feasibility of the reduced interpolation
+problem and extends sufficiency to all $d\geq7$.
+
+The facet computations for $d=3,4,5,6$ are presented separately in
+Subsections~\ref{sec:dimension-three}--\ref{app:tables-n6}.
+
+
+\section{Coordinate merging}\label{sec:merging}
+
+We first prove a coordinate-projection lemma that replaces two equally
+ordered coordinates by one while preserving the interpolation criterion.
+Its proof uses exact rational certificates and the known bivariate
+interpolation theorem, independently of the finite facet computations.
+A gluing lemma then restores the original coordinates. These two results
+reduce sufficiency to configurations whose coordinate order strings are
+pairwise distinct. The required finite computations are presented in
+Section~\ref{sec:configurations}.
+The resulting induction and the checkerboard construction with its
+support bound are given in Subsection~\ref{subsec:general-proof}.
+
+An order string $abc$ records
+$x_i^{(a)}\leq x_i^{(b)}\leq x_i^{(c)}$ in coordinate $i$.
+When values coincide, choose any consistent ordering.
+Equivalently, the ordering is encoded by the $i$th row of the
+position matrix $R$ defined in \eqref{eq:position-matrix}.
+
+For $d\geq3$, consider the $d$ coordinate triples
+\[
+ (x_i^{(1)},x_i^{(2)},x_i^{(3)})^\top,
+ \qquad i=1,\ldots,d.
+\]
+Suppose that two of these triples have the same
+order string. By permuting the coordinates, we may
+assume that they are the first two, and by a common
+relabeling of the prescribed points, we may take
+their common order to be $123$.
+Denoting these coordinates by $u$ and $v$, we have
+\[
+ u^{(1)}\leq u^{(2)}\leq u^{(3)},
+ \qquad
+ v^{(1)}\leq v^{(2)}\leq v^{(3)}.
+\]
+
+The following lemma shows that these two coordinates
+can be replaced by a single coordinate with values
+$z_1,z_2,z_3$, chosen so that the corresponding
+bivariate interpolation problem is feasible and
+the reduced $(d-1)$-dimensional data satisfy the
+same interpolation inequalities.
+Together with \cref{lem:merge-glue}, this allows
+sufficiency in dimension $d$ to be deduced from
+sufficiency in dimension $d-1$.
+
+There are only six possible order strings.
+Consequently, for $d\geq7$, the pigeonhole
+principle guarantees that two coordinates have
+the same ordering, so the reduction always applies.
+The same reduction applies for $3\leq d\leq6$ whenever an order
+string is repeated. The remaining configurations, in which all
+coordinate orderings are distinct, are covered by the facet computations in
+Section~\ref{sec:configurations}.
+Together with the known bivariate case, these
+results provide the basis for the induction.
+
+
+
+
+
+\begin{lemma}\label{lem:merge}
+Let $d\geq3$, let $q_1,q_2,q_3\in\R$, and let
+\[
+ \mathbf{x}^{(p)}
+ =(u^{(p)},v^{(p)},x_3^{(p)},\ldots,x_d^{(p)})
+ \in[0,1]^d,\qquad p=1,2,3.
+\]
+Assume that
+\[
+ 0\leq u^{(1)}\leq u^{(2)}\leq u^{(3)}\leq1,
+ \qquad
+ 0\leq v^{(1)}\leq v^{(2)}\leq v^{(3)}\leq1,
+\]
+and that the prescribed data satisfy
+\eqref{eq:FH}, \eqref{eq:pair},
+\eqref{eq:triple-upper}, and \eqref{eq:triple-lower}.
+
+Then there exist numbers
+$0\leq z_1\leq z_2\leq z_3\leq1$
+such that:
+\begin{enumerate}
+\item There exists a bivariate copula $B$ satisfying
+\[
+ B(u^{(p)},v^{(p)})=z_p,
+ \qquad p=1,2,3.
+\]
+
+\item The reduced points
+\[
+ \widetilde{\mathbf{x}}^{(p)}
+ =(z_p,x_3^{(p)},\ldots,x_d^{(p)})
+ \in[0,1]^{d-1},
+ \qquad p=1,2,3,
+\]
+together with the unchanged prescribed values $q_1,q_2,q_3$,
+satisfy the conditions
+\eqref{eq:FH}, \eqref{eq:pair},
+\eqref{eq:triple-upper}, and \eqref{eq:triple-lower}
+in dimension $d-1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We show that there exists an ordered triple
+$0\leq z_1\leq z_2\leq z_3\leq1$ such that
+the values $z_p$ can be attained by a bivariate
+copula at the points $(u^{(p)},v^{(p)})$,
+$p=1,2,3$, and the reduced points
+$\widetilde{\mathbf{x}}^{(p)}$, together with
+the unchanged prescribed values $q_p$,
+satisfy all the conditions of \cref{thm:three}
+in dimension $d-1$.
+
+Choose a coordinate $i_*\in\{3,\ldots,d\}$ such that
+\begin{equation}\label{eq:strongest-column}
+ \max(x_{i_*}^{(2)},x_{i_*}^{(3)})
+ =\min_{3\leq i\leq d}
+       \max(x_i^{(2)},x_i^{(3)}).
+\end{equation}
+Write $s^{(p)}=x_{i_*}^{(p)}$, put $r=d-3$,
+and denote the remaining coordinate columns by
+$y_1,\ldots,y_r$. Thus, after permuting coordinates,
+\[
+ \mathbf{x}^{(p)}
+ =(u^{(p)},v^{(p)},s^{(p)},
+   y_1^{(p)},\ldots,y_r^{(p)})
+\]
+and
+\[
+ \widetilde{\mathbf{x}}^{(p)}
+ =(z_p,s^{(p)},y_1^{(p)},\ldots,y_r^{(p)}).
+\]
+When $d=3$, we have $r=0$, and all expressions
+involving the $y_j$-coordinates are omitted.
+
+\medskip\noindent
+\emph{The simultaneous interpolation conditions.}
+By the bivariate interpolation theorem
+\cite[Theorem~2.3]{Mardani2010}, the existence of
+a bivariate copula $B$ with the prescribed values
+$z_p$ is equivalent to
+\begin{equation}
+\begin{aligned}
+ z_p&\geq0,\qquad
+ z_p\geq u^{(p)}+v^{(p)}-1,\\
+ z_p&\leq u^{(p)},\qquad
+ z_p\leq v^{(p)}
+ \qquad(p=1,2,3),
+\end{aligned}
+\tag{C1}\label{eq:C1}
+\end{equation}
+and
+\begin{equation}
+ z_a-z_b\leq
+ (u^{(a)}-u^{(b)})_+
+ +(v^{(a)}-v^{(b)})_+
+ \qquad(a,b\in\{1,2,3\},\ a\ne b).
+\tag{C2}\label{eq:C2}
+\end{equation}
+Since $u$ and $v$ have the same ordering,
+these conditions imply
+$0\leq z_1\leq z_2\leq z_3\leq1$.
+
+
+We now determine which inequalities must be imposed
+to ensure that the reduced data
+$(\widetilde{\mathbf{x}}^{(p)},q_p)$, $p=1,2,3$,
+satisfy \eqref{eq:FH}, \eqref{eq:pair},
+\eqref{eq:triple-upper}, and \eqref{eq:triple-lower}
+in dimension $d-1$.
+Some of these inequalities are already consequences
+of the original hypotheses, while the remaining
+ones impose additional restrictions on the
+unknown values $z_1,z_2,z_3$.
+
+\medskip\noindent
+\emph{The one-point bounds \eqref{eq:FH}.}
+The inequalities $q_p\geq0$ and
+\[
+ q_p\leq x_i^{(p)},
+ \qquad 3\leq i\leq d,\quad p=1,2,3,
+\]
+are unchanged by the projection and therefore
+follow from the original one-point bounds.
+The only remaining inequalities are
+\[
+\begin{aligned}
+ q_p&\leq z_p,\\
+ q_p&\geq z_p+\sum_{i=3}^d x_i^{(p)}-(d-2),
+ \qquad p=1,2,3.
+\end{aligned}
+\]
+Together with the unchanged inequalities,
+these are precisely the one-point
+Fr\'echet--Hoeffding bounds for the reduced data.
+
+\medskip\noindent
+\emph{The directed pairwise bounds \eqref{eq:pair}.}
+For the reduced points, these bounds become
+\[
+ q_a-q_b\leq
+ (z_a-z_b)_+
+ +\sum_{i=3}^d(x_i^{(a)}-x_i^{(b)})_+,
+ \qquad(a,b\in\{1,2,3\},\ a\ne b).
+\]
+Since $u$, $v$, and $z$ all have order $123$,
+the inequalities with $a<b$ already follow
+from the original directed pairwise bounds:
+the contributions of $u$, $v$, and $z$ are
+all zero. Thus only the inequalities with
+$a>b$ impose new restrictions on $z$.
+For uniformity, we retain all six directed
+pairwise inequalities in the selected system.
+
+\medskip\noindent
+\emph{The upper three-point bounds
+\eqref{eq:triple-upper}.}
+For distinct $a,b,c\in\{1,2,3\}$, put
+$$
+ \Gamma_{(a,b),c}
+ =\sum_{i=3}^d
+ \bigl(\min(x_i^{(a)},x_i^{(b)})
+       -x_i^{(c)}\bigr)_+.
+$$
+The reduced upper three-point bound is
+equivalent to one linear inequality for each
+coordinate appearing in the outer minimum
+of its right-hand side.
+
+The inequality indexed by the new coordinate
+$z$ is
+\[
+\begin{aligned}
+ q_a+q_b-q_c\leq{}&
+ \max(z_a,z_b)
+ +(\min(z_a,z_b)-z_c)_++\Gamma_{(a,b),c}.
+\end{aligned}
+\]
+Using $z_1\leq z_2\leq z_3$, these three
+inequalities become
+\begin{align*}
+ q_2+q_3-q_1
+ &\leq z_3+z_2-z_1+\Gamma_{(2,3),1},\\
+ q_1+q_3-q_2
+ &\leq z_3+\Gamma_{(1,3),2},\\
+ q_1+q_2-q_3
+ &\leq z_2+\Gamma_{(1,2),3}.
+\end{align*}
+All three must be retained.
+
+For an original coordinate $i\in\{3,\ldots,d\}$,
+the corresponding inequality is
+\[
+\begin{aligned}
+ q_a+q_b-q_c\leq{}&
+ \max(x_i^{(a)},x_i^{(b)})+(\min(z_a,z_b)-z_c)_+
+ +\Gamma_{(a,b),c}.
+\end{aligned}
+\]
+If $c=2$ or $c=3$, then
+\[
+ (\min(z_a,z_b)-z_c)_+
+ =(\min(u^{(a)},u^{(b)})-u^{(c)})_+
+ =(\min(v^{(a)},v^{(b)})-v^{(c)})_+
+ =0,
+\]
+because $u$, $v$, and $z$ have order $123$.
+Consequently, these reduced inequalities
+coincide with the corresponding inequalities
+of the original upper three-point inequalities
+and are already satisfied.
+If $c=1$, then $(a,b)=(2,3)$, and the
+inequality indexed by $i\geq3$ becomes
+\[
+\begin{aligned}
+ q_2+q_3-q_1\leq{}&
+ \max(x_i^{(2)},x_i^{(3)})
+ +z_2-z_1+\Gamma_{(2,3),1}.
+\end{aligned}
+\]
+By the choice of $i_*$ in
+\eqref{eq:strongest-column},
+the inequality indexed by $s$ is the
+strongest among these inequalities.
+It is given by
+\[
+\begin{aligned}
+ q_2+q_3-q_1\leq{}&
+ \max(s^{(2)},s^{(3)})
+ +z_2-z_1+\Gamma_{(2,3),1}.
+\end{aligned}
+\]
+Thus retaining this single inequality
+implies all those indexed by the original
+coordinates $i=3,\ldots,d$.
+
+We therefore need only the three inequalities
+indexed by $z$ and the inequality indexed
+by $s$ with $c=1$. 
+
+\medskip\noindent
+\emph{The lower three-point bound
+\eqref{eq:triple-lower}.}
+For the reduced data, this inequality becomes
+\[
+\begin{aligned}
+ q_1+q_2+q_3\geq{}&
+ z_1+z_3
+ +\sum_{i=3}^d
+ \left(\min_{p=1,2,3}x_i^{(p)}
+       +\max_{p=1,2,3}x_i^{(p)}\right)
+ -(2d-4).
+\end{aligned}
+\]
+This inequality involves the new coordinate
+values $z_1$ and $z_3$ and must therefore
+be retained.
+
+\medskip
+In summary, the \emph{selected system} consists
+of the bivariate conditions (C1)--(C2),
+the reduced one-point lower bounds and the
+upper bounds $q_p\leq z_p$, all six reduced
+directed pairwise bounds, the three upper three-point inequalities indexed by $z$
+and the inequality indexed by $s$ with $c=1$, and
+the reduced lower three-point bound.
+As shown above, every omitted inequality
+is either unchanged by the projection or
+is implied by the retained inequalities
+and the original hypotheses.
+Consequently, every ordered triple
+$(z_1,z_2,z_3)$ satisfying the selected
+system also satisfies the complete reduced
+interpolation criterion.
+For the exact computation, we augment the selected system
+by retaining the nonnegativity constraints for the twelve
+band widths of $u,v,s$ and the twenty-four aggregate band
+widths defined below, the unchanged inequalities
+$q_p\geq0$ and $q_p\leq s^{(p)}$ for $p=1,2,3$,
+the two unchanged upper three-point inequalities indexed
+by $s$, and the redundant bound $z_3\leq1$.
+Under the original hypotheses, these additions do not
+change feasibility. After the aggregation described
+below, the augmented system consists of $80$ distinct
+linear inequalities.
+
+\medskip\noindent
+\emph{Projection and exact verification.}
+Fix the coordinate orderings, choosing an arbitrary
+consistent ordering in the presence of ties.
+Since $z_1\leq z_2\leq z_3$, all minima,
+maxima, and positive parts involving entries
+of a single coordinate column become linear.
+Splitting minima taken over different coordinates
+into their separate inequalities therefore
+expresses the augmented system as finitely many
+linear inequalities
+\begin{equation}\label{eq:row}
+ h_k+b_{k1}z_1+b_{k2}z_2+b_{k3}z_3\geq0,
+\end{equation}
+where $b_k=(b_{k1},b_{k2},b_{k3})\in\mathbb Z^3$
+and $h_k$ is affine in the original data.
+
+Consider the cone of nonnegative multipliers
+\[
+ \mathcal K=
+ \left\{\lambda\geq0:
+       \sum_k\lambda_k b_k=0\right\}.
+\]
+For every $\lambda\in\mathcal K$, adding the
+inequalities \eqref{eq:row} with weights
+$\lambda_k$ eliminates the variables $z_p$
+and yields the projected inequality
+\begin{equation}\label{eq:projected}
+ \sum_k\lambda_k h_k\geq0.
+\end{equation}
+By Farkas' alternative
+\cite[Corollary~7.1e]{Schrijver1986},
+the augmented system is feasible if and only if
+all these projected inequalities hold.
+Since $\mathcal K$ is a pointed polyhedral cone,
+it suffices to verify the inequalities
+corresponding to its extreme rays.
+
+The required enumeration of projected inequalities and their
+exact verification are performed by the supplied code
+\cite{Code}. To obtain a finite computation that applies
+uniformly in every dimension $d\geq3$, we express the
+contributions of the remaining coordinate columns
+$y_1,\ldots,y_r$ in terms of a fixed number of variables.
+
+Recall that each coordinate column has one of the six
+possible order strings. 
+For each $j\in\{1,\ldots,r\}$, choose one permutation
+$\tau_j\in S_3$ such that
+\[
+ y_j^{(\tau_j(1))}
+ \leq y_j^{(\tau_j(2))}
+ \leq y_j^{(\tau_j(3))}.
+\]
+In the presence of ties, choose any one consistent
+permutation. For $\tau\in S_3$, define
+\[
+ I_\tau=\{j\in\{1,\ldots,r\}:\tau_j=\tau\}.
+\]
+These sets form a partition of $\{1,\ldots,r\}$.
+
+For every $\tau\in S_3$, define the four aggregate
+band widths
+\begin{align*}
+ T_{\tau,1}
+ &=\sum_{j\in I_\tau}y_j^{(\tau(1))},
+ &\qquad
+ T_{\tau,3}
+ &=\sum_{j\in I_\tau}
+   \bigl(y_j^{(\tau(3))}-y_j^{(\tau(2))}\bigr),\\
+ T_{\tau,2}
+ &=\sum_{j\in I_\tau}
+   \bigl(y_j^{(\tau(2))}-y_j^{(\tau(1))}\bigr),
+ &\qquad
+ T_{\tau,4}
+ &=\sum_{j\in I_\tau}
+   \bigl(1-y_j^{(\tau(3))}\bigr).
+\end{align*}
+These quantities are nonnegative, and
+\[
+ \sum_{k=1}^4 T_{\tau,k}=|I_\tau|.
+\]
+Since the sets $I_\tau$ partition the remaining
+coordinate indices, we also have
+\[
+ r=\sum_{\tau\in S_3}|I_\tau|
+  =\sum_{\tau\in S_3}\sum_{k=1}^4 T_{\tau,k}.
+\]
+
+The essential observation is that, within each group
+$I_\tau$, the relative ordering of the three entries
+is fixed. Consequently, all minima, maxima, and
+positive parts involving entries of a single
+coordinate column reduce to linear expressions in
+its band widths. Summing over the columns in
+$I_\tau$ therefore gives linear expressions in
+$T_{\tau,1},\ldots,T_{\tau,4}$.
+
+It follows that the dependence of the augmented
+system on the $r$ remaining coordinate columns
+can be expressed entirely through the $24$
+nonnegative variables $T_{\tau,k}$,
+where $\tau\in S_3$ and $1\leq k\leq4$.
+In particular, the constants involving $r$
+are also linear expressions in these variables.
+Thus the number of variables required for the
+projection and certificate verification is
+independent of the dimension $d$.
+
+This representation also includes $d=3$,
+for which $r=0$ and all aggregate band widths
+$T_{\tau,k}$ vanish. Hence the same exact
+certificate identities apply to the
+three-dimensional projection.
+
+
+
+For each of the six possible orderings of $s$, the
+supplied code \cite{Code} computes all projected
+inequalities and verifies that they follow from the
+original interpolation conditions and the grid-order
+constraints.
+
+To describe the verification, we first specify the
+inequalities used as input. After fixing the coordinate
+orderings and expressing the contributions of the
+remaining coordinates through the aggregate band
+widths $T_{\tau,j}$, we retain the following families:
+\begin{itemize}
+\item $3$ nonnegativity inequalities $q_p\geq0$;
+\item $3$ lower Fr\'echet--Hoeffding inequalities;
+\item $9$ one-point upper bounds
+      $q_p\leq w^{(p)}$, where $p=1,2,3$ and
+      $w\in\{u,v,s\}$;
+\item $6$ directed pairwise inequalities;
+\item $9$ linear inequalities of the upper
+      three-point inequalities, obtained by selecting
+      each of $u,v,s$ as the coordinate determining
+      the outer minimum in the three upper bounds;
+\item $1$ lower three-point inequality;
+\item $12$ nonnegativity inequalities for the
+      four band widths of each of $u,v,s$;
+\item $24$ nonnegativity inequalities
+      $T_{\tau,j}\geq0$, where
+      $\tau\in S_3$ and $j=1,\ldots,4$.
+\end{itemize}
+Altogether, these give 67
+inequalities, all of which follow from the
+original hypotheses and the coordinate-order
+constraints.
+Write these inequalities in the form
+\[
+ \varphi_\ell\geq0,\qquad \ell=1,\ldots,67,
+\]
+where $\varphi_\ell$ denotes the affine expression
+obtained by moving all terms of the corresponding
+inequality to the left-hand side.
+After fixing the coordinate orderings and using
+the aggregate band variables, all expressions
+$\varphi_\ell$ are affine in the retained variables.
+
+The exact computation produces $536$ distinct
+projected inequalities for each ordering of $s$.
+For every such inequality $\rho\geq0$, the
+supplied certificate verifies an identity
+\begin{equation}\label{eq:identity}
+ \rho=\sum_{\ell=1}^{67}\mu_\ell\varphi_\ell,
+ \qquad
+ \mu_\ell\in\mathbb Q_{\geq0}.
+\end{equation}
+The coefficients $\mu_\ell$ may depend on the
+projected inequality and the ordering of $s$.
+Since every $\varphi_\ell$ is nonnegative under
+the original hypotheses, the identity proves
+that the corresponding projected inequality
+is satisfied.
+
+Since the coordinates $u$ and $v$ have the fixed order $123$,
+while the coordinate $s$ may have any of the $3!=6$
+possible orderings of the three prescribed points,
+the projection must be verified separately for each
+ordering of $s$. For each of these six cases, the
+supplied code \cite{Code} computes $536$ distinct
+projected inequalities and verifies a nonnegative
+rational identity \eqref{eq:identity} for each one.
+Thus, a total of $6\cdot536=3216$ identities are
+verified using exact integer and rational arithmetic.
+
+Since every $\varphi_\ell$ is nonnegative under the
+original hypotheses, all projected inequalities
+\eqref{eq:projected} hold. By Farkas' alternative,
+the augmented system therefore admits a common
+ordered triple $(z_1,z_2,z_3)$.
+
+
+Finally, (C1)--(C2) guarantee the existence
+of the required bivariate copula $B$, while
+feasibility of the augmented system ensures
+that the reduced data satisfy all the
+conditions of \cref{thm:three} in dimension
+$d-1$. This proves both assertions.
+\end{proof}
+
+
+
+
+
+
+
+The next lemma restores the two merged coordinates by coupling layers
+of equal probability in the bivariate and reduced copulas.
+\begin{lemma}\label{lem:merge-glue}
+Let $d\geq3$, let $q_1,q_2,q_3\in\R$, and let
+\[
+ \mathbf{x}^{(p)}=(u^{(p)},v^{(p)},x_3^{(p)},\ldots,x_d^{(p)})
+ \in[0,1]^d\qquad(p=1,2,3),
+\]
+where $u^{(1)}\leq u^{(2)}\leq u^{(3)}$ and
+$v^{(1)}\leq v^{(2)}\leq v^{(3)}$. Suppose numbers
+$0\leq z_1\leq z_2\leq z_3\leq1$, a bivariate copula $B$, and a
+$(d-1)$-copula $\widetilde C$ satisfy
+\[
+ B(u^{(p)},v^{(p)})=z_p,\qquad
+ \widetilde C(z_p,x_3^{(p)},\ldots,x_d^{(p)})=q_p
+ \quad(p=1,2,3).
+\]
+Then there exists a $d$-copula $C$ satisfying
+$C(\mathbf{x}^{(p)})=q_p$ for $p=1,2,3$.
+\end{lemma}
+\begin{proof}
+After permuting coordinates and relabeling the points, write
+\[
+ \mathbf{x}^{(p)}=(u^{(p)},v^{(p)},x_3^{(p)},\ldots,x_d^{(p)}),
+ \qquad
+ \widetilde{\mathbf{x}}^{(p)}=(z_p,x_3^{(p)},\ldots,x_d^{(p)})
+ \quad(p=1,2,3),
+\]
+where both $u^{(1)}\leq u^{(2)}\leq u^{(3)}$ and
+$v^{(1)}\leq v^{(2)}\leq v^{(3)}$. By assumption,
+\[
+ B(u^{(p)},v^{(p)})=z_p,\qquad
+ \widetilde C(\widetilde{\mathbf{x}}^{(p)})=q_p,
+ \qquad 0\leq z_1\leq z_2\leq z_3\leq1.
+\]
+Let $\beta$ be the probability measure on $[0,1]^2$ whose distribution
+function is $B$, and let $\nu$ be the probability measure on
+$[0,1]^{d-1}$ whose distribution function is $\widetilde C$.
+The coordinates under $\beta$ will be denoted by $(S,T)$, and those
+under $\nu$ by $(V,W_3,\ldots,W_d)$. All their one-dimensional margins
+are uniform. The variable $V$ represents the merged coordinate and
+will be discarded after the construction.
+
+\noindent\emph{Matching the layers.}
+In the bivariate square, define
+\[
+ G_0=\varnothing,\qquad
+ G_p=[0,u^{(p)}]\times[0,v^{(p)}]\quad(p=1,2,3),
+ \qquad G_4=[0,1]^2.
+\]
+These sets are nested, and $\beta(G_p)=z_p$. Put $z_0=0$, $z_4=1$,
+and define the four disjoint layers
+\[
+ H_k=G_k\setminus G_{k-1},\qquad
+ \lambda_k=z_k-z_{k-1}
+ \quad(k=1,2,3,4).
+\]
+They partition the square and satisfy $\beta(H_k)=\lambda_k$.
+In the reduced cube, use the corresponding slabs
+\[
+ D_k=(z_{k-1},z_k]\times[0,1]^{d-2}
+ \quad(k=1,2,3,4).
+\]
+Uniformity of $V$ gives $\nu(D_k)=\lambda_k$. The slabs cover the
+reduced cube except for $\{V=0\}$, which has $\nu$-measure zero.
+Thus both partitions have the same four layer probabilities, including
+any zero probabilities.
+
+\noindent\emph{Constructing a common probability measure.}
+For every $k$ with $\lambda_k>0$, define the conditional probability
+measures
+\[
+ \beta_k(E)=\frac{\beta(E\cap H_k)}{\lambda_k},\qquad
+ \nu_k(F)=\frac{\nu(F\cap D_k)}{\lambda_k},
+\]
+where $E\subseteq[0,1]^2$ and $F\subseteq[0,1]^{d-1}$ are Borel sets.
+On $[0,1]^2\times[0,1]^{d-1}$ set
+\begin{equation}
+ \gamma=\sum_{k:\,\lambda_k>0}\lambda_k(\beta_k\otimes\nu_k).
+ \label{eq:gluing-measure}
+\end{equation}
+Here $\beta_k\otimes\nu_k$ denotes the product of the two conditional
+probability measures. Equivalently, on measurable rectangles,
+\[
+ \gamma(E\times F)=
+ \sum_{k:\,\lambda_k>0}
+ \frac{\beta(E\cap H_k)\,\nu(F\cap D_k)}{\lambda_k}.
+\]
+The weights are nonnegative and sum to one, so $\gamma$ is a probability
+measure. This formula means that we first choose a layer $k$ with
+probability $\lambda_k$ and then, within that layer, independently
+sample from $\beta_k$ and $\nu_k$. Layers with $\lambda_k=0$ are omitted;
+there is no division by zero.
+
+\noindent\emph{Preserving the margins.}
+Summing over the second factor in \eqref{eq:gluing-measure} gives
+\[
+ \gamma(E\times[0,1]^{d-1})
+ =\sum_{k:\,\lambda_k>0}\beta(E\cap H_k)=\beta(E).
+\]
+Similarly,
+\[
+ \gamma([0,1]^2\times F)
+ =\sum_{k:\,\lambda_k>0}\nu(F\cap D_k)=\nu(F).
+\]
+These equalities recover the entire law of $(S,T)$ and the entire law
+of $(V,W_3,\ldots,W_d)$. In particular, under $\gamma$ each of
+$S,T,W_3,\ldots,W_d$ is uniform. Their joint distribution function
+therefore defines a $d$-copula $C$.
+
+\noindent\emph{Preserving the interpolation values.}
+The measure $\gamma$ is supported, up to null sets, on the union of
+the products $H_k\times D_k$ with $\lambda_k>0$. On such a product,
+\[
+ (S,T)\in G_p\quad\Longleftrightarrow\quad k\leq p
+ \quad\Longleftrightarrow\quad V\leq z_p
+ \qquad(p=1,2,3).
+\]
+The first equivalence uses $G_p=\bigcup_{k\leq p}H_k$; the second uses
+the ordered interval endpoints defining $D_k$. Thus the two events
+$\{S\leq u^{(p)},\ T\leq v^{(p)}\}$ and $\{V\leq z_p\}$ agree
+$\gamma$-almost surely. Intersecting with the restrictions on the
+remaining coordinates gives
+\begin{align*}
+ C(\mathbf{x}^{(p)})
+ &=\gamma\{S\leq u^{(p)},\ T\leq v^{(p)},\
+                 W_i\leq x_i^{(p)}\ (3\leq i\leq d)\}\\
+ &=\gamma\{V\leq z_p,\ W_i\leq x_i^{(p)}\ (3\leq i\leq d)\}\\
+ &=\nu\bigl([0,z_p]\times\textstyle\prod_{i=3}^d[0,x_i^{(p)}]\bigr)\\
+ &=\widetilde C(\widetilde{\mathbf{x}}^{(p)})=q_p
+ \qquad(p=1,2,3).
+\end{align*}
+The equality involving $\nu$ uses the second marginal identity above.
+This proves all three interpolation identities for the same copula $C$.
+\end{proof}
+
+
+The following example illustrates the coordinate-merging
+construction in dimension four, using product copulas.
+
+\begin{example}\label{ex:numerical-merging}
+Consider the four-dimensional interpolation data
+\begin{center}
+\begin{tabular}{c|rrrr|r|r}
+$p$ & $u^{(p)}$ & $v^{(p)}$ & $s^{(p)}$
+    & $y_1^{(p)}$ & $q_p$ & $z_p$\\
+\hline
+1 & $.2$ & $.3$ & $.4$  & $.9$ & $.0216$ & $.06$\\
+2 & $.5$ & $.6$ & $.7$  & $.6$ & $.126$  & $.30$\\
+3 & $.8$ & $.9$ & $.85$ & $.4$ & $.2448$ & $.72$
+\end{tabular}
+\end{center}
+The coordinates $u$, $v$, and $s$ have order $123$,
+whereas $y_1$ has order $321$. In particular, $u$
+and $v$ have the same ordering and can therefore
+be merged by \cref{lem:merge}.
+
+The prescribed values are obtained from the
+four-dimensional product copula
+\[
+ C(u,v,s,y)=uvsy,
+\]
+so that
+\[
+ q_p=u^{(p)}v^{(p)}s^{(p)}y_1^{(p)},
+ \qquad p=1,2,3.
+\]
+
+To merge the first two coordinates, choose the
+bivariate product copula $B(u,v)=uv$ and set
+\[
+ z_p=B(u^{(p)},v^{(p)})
+     =u^{(p)}v^{(p)},\qquad p=1,2,3.
+\]
+This gives the ordered triple
+\[
+ (z_1,z_2,z_3)=(.06,.30,.72).
+\]
+The corresponding reduced points in dimension
+three are
+\[
+\begin{aligned}
+ \widetilde{\mathbf{x}}^{(1)}&=(.06,.4,.9),\qquad
+ \widetilde{\mathbf{x}}^{(2)}=(.30,.7,.6),\qquad
+ \widetilde{\mathbf{x}}^{(3)}=(.72,.85,.4).
+\end{aligned}
+\]
+Notice that the prescribed values $q_1,q_2,q_3$
+remain unchanged.
+
+The three-dimensional product copula
+$\widetilde C(z,s,y)=zsy$ satisfies
+\[
+ \widetilde C(\widetilde{\mathbf{x}}^{(p)})
+ =z_p s^{(p)}y_1^{(p)}
+ =q_p,\qquad p=1,2,3.
+\]
+Thus the same triple $(z_1,z_2,z_3)$ satisfies
+both requirements of \cref{lem:merge}.
+Moreover, the bivariate copula $B$ and the
+reduced copula $\widetilde C$ can be combined
+using \cref{lem:merge-glue} to recover a
+four-dimensional interpolating copula.
+
+The auxiliary values $z_p$ represent the
+probabilities of the bivariate lower-orthant
+events determined by $u^{(p)}$ and $v^{(p)}$;
+they are not obtained by simply adding the
+original coordinate values. In this example,
+independence provides an explicit choice of
+$z_p$. In general, the coordinate-projection
+lemma guarantees the existence of a suitable
+triple without assuming independence.
+\hfill$\blacktriangle$
+\end{example}
+
+\FloatBarrier
+\section{Proof of \texorpdfstring{\cref{thm:three}}{Theorem 3.1}}
+\label{sec:configurations}
+
+We first establish sufficiency in dimensions three through six, treating
+each dimension in a separate subsection. We then prove necessity and
+complete the proof in arbitrary dimension in
+Subsection~\ref{subsec:general-proof}, using the coordinate-merging and
+gluing lemmas from Section~\ref{sec:merging}.
+
+\subsection{Dimension 3}\label{sec:dimension-three}
+We establish sufficiency in dimension three using the reduction proved
+in Section~\ref{sec:merging}. If two coordinates have the same order
+string, \cref{lem:merge} gives bivariate reduced data satisfying the
+criterion. The known bivariate interpolation theorem
+\cite[Theorem~2.3]{Mardani2010} supplies an interpolant for those data,
+and \cref{lem:merge-glue} restores a trivariate interpolant.
+Thus only configurations with three pairwise distinct coordinate
+order strings require a direct facet calculation.
+
+An order string $abc$ records the coordinate ordering
+$x_i^{(a)}\leq x_i^{(b)}\leq x_i^{(c)}$; when some values are equal,
+we choose any ordering consistent with these inequalities.
+There are six possible order strings in each coordinate, giving
+$6^3=216$ ordered triplets of order strings. Of these,
+$6\cdot5\cdot4=120$ have pairwise distinct strings; the other $96$
+are handled by the reduction above. In what follows, we restrict to
+the $120$ triplets with pairwise distinct strings.
+We consider two such triplets equivalent if one can be obtained
+from the other by permuting the coordinates, which reorders the
+three strings, and by applying a common permutation of the labels
+$\{1,2,3\}$ to all three strings.
+The \emph{orbit} of a triplet consists of all distinct triplets
+obtained through these operations, and its \emph{orbit size} is
+the number of such triplets.
+We choose the lexicographically smallest triplet in each orbit
+as its \emph{canonical representative}.
+\begin{example}
+Consider the triplet of distinct order strings
+$\mathcal O=(123,132,213)$.
+Permuting its second and third coordinates gives $(123,213,132)$,
+while exchanging the point labels $1$ and $2$ gives $(213,231,123)$.
+Both triplets belong to the same orbit as $\mathcal O$.
+
+The six common relabelings produce six different sets of three order
+strings. Each set has $3!=6$ coordinate permutations, so the orbit
+contains $6\cdot6=36$ triplets. Its lexicographically smallest
+member is $(123,132,213)$, the first representative in
+Table~\ref{tab:counts}.\hfill $\blacktriangle$
+\end{example}
+
+The supplied computation \cite{Code} groups the triplets into orbits.
+After discarding the orbits with repeated coordinate order strings,
+four representatives remain. Their orbit sizes are $36,36,36,12$,
+which sum to $120$ and therefore cover every triplet requiring a
+direct facet computation. Case numbers in both tables refer to these
+four retained representatives.
+\begin{remark}
+Recall that the position matrix $R=(r_{ip})$ defined
+in \eqref{eq:position-matrix} records the position of
+each prescribed point in the coordinate ordering.
+More precisely, if the order string
+in coordinate $i$ is $abc$, then the corresponding row of $R$
+is the inverse permutation of $(a,b,c)$.
+For example, the order string $231$ corresponds to the row
+$(3,1,2)$, since point $1$ occurs third, point $2$ first,
+and point $3$ second.
+
+Permuting the coordinates corresponds to permuting the rows
+of $R$, while a common relabeling of the prescribed points
+corresponds to permuting its columns.
+These operations preserve the interpolation problem up to
+the corresponding permutations of coordinates and prescribed
+values. It therefore suffices to consider one representative
+from each orbit.
+\end{remark}
+
+Fix a canonical representative and let $R$ be its position matrix.
+As in the grid construction of Section~\ref{sec:prelim},
+the three prescribed points determine four bands in each coordinate:
+\[
+ 0=t_{i0}\leq t_{i1}\leq t_{i2}\leq t_{i3}\leq t_{i4}=1,
+ \qquad
+ \delta_{ij}=t_{ij}-t_{i,j-1}
+ \quad(1\leq i\leq3,\ 1\leq j\leq4).
+\]
+Since the band widths in each coordinate sum to one,
+the fourth width is determined by the first three:
+\[
+ \delta_{i4}=1-\sum_{j=1}^3\delta_{ij},
+ \qquad i=1,2,3.
+\]
+
+Recall from \eqref{eq:general-vertices} that each grid cell,
+indexed by $a\in\{1,2,3,4\}^3$, determines a vector
+$\bfv^{(a)}\in\R^{12}$ encoding its contributions to the marginal
+band masses and the three prescribed copula values.
+By \eqref{eq:polytope}, the corresponding data polytope is
+\[
+ \polytope_R=\operatorname{conv}
+ \{\bfv^{(a)}:a\in\{1,2,3,4\}^3\},
+\]
+the convex hull of $4^3=64$ vectors. Its data vector is
+\begin{equation}
+ \xi=(\delta_{11},\delta_{12},\delta_{13},
+       \delta_{21},\delta_{22},\delta_{23},
+       \delta_{31},\delta_{32},\delta_{33},q_1,q_2,q_3).
+ \label{eq:z}
+\end{equation}
+By \cref{lem:data-polytope}, the prescribed data admit a copula
+interpolant if and only if $\xi\in \polytope_R$.
+Moreover, \cref{lem:mass-copula} guarantees that such an interpolant
+can be chosen to be a checkerboard copula.
+Consequently, to establish sufficiency for each representative,
+it is enough to verify that the conditions of \cref{thm:three},
+together with the nonnegativity of the grid-band widths,
+imply every facet inequality of $\polytope_R$.
+To carry out this verification, we compute \cite{Code}, using exact arithmetic,
+the complete facet description of $\polytope_R$ for each of the four
+retained canonical representatives. The computations show that all four
+polytopes have affine dimension $12$, so their facets are
+supporting faces of dimension $11$. For each representative,
+the facet count records the number of distinct inequalities
+in an irredundant description of $\polytope_R$, with inequalities
+differing by a positive scalar multiple counted only once.
+Recall that $\polytope_R$ describes the admissible interpolation data
+jointly, so both the grid-band widths and the prescribed copula
+values are allowed to vary.
+
+To classify the computed facets, we distinguish two families
+of inequalities. The \emph{baseline inequalities} consist of
+the nonnegativity constraints $\delta_{ij}\geq0$ on the grid-band
+widths, the linear inequalities of the Fr\'echet--Hoeffding
+bounds \eqref{eq:FH}, and the directed pairwise bounds
+\eqref{eq:pair}. 
+An \emph{additional facet} is a facet whose defining inequality
+does not belong to the baseline family. The computations show
+that every facet of $\polytope_R$ is either defined by a baseline
+inequality or by one of the additional inequalities listed
+in Table~\ref{tab:extras}. Table~\ref{tab:counts} gives the
+total number of facets and their distribution between these
+two classes. These counts include only inequalities that
+actually define facets, rather than all inequalities in the
+possibly redundant baseline family.
+
+The additional facets are expressed in terms of the
+three-point bounds \eqref{eq:triple-upper} and
+\eqref{eq:triple-lower}. In Table~\ref{tab:extras},
+$U_{(a,b),c}$ and $L$ are defined by \eqref{eq:U}
+and \eqref{eq:L}, respectively, and we use the notation
+\[
+\Delta_i=t_{i2}-t_{i1},\qquad i=1,2,3.
+\]
+An entry $U_{(a,b),c}$ refers to the upper bound
+$q_a+q_b-q_c\leq U_{(a,b),c}$, while an entry $L$
+refers to the lower bound $q_1+q_2+q_3\geq L$.
+Since the coordinate ordering is fixed for each
+representative, these bounds can be expressed as linear
+inequalities in the components of the data vector $\xi$.
+In particular, a displayed minimum of two expressions
+represents two separate linear inequalities, each defining
+an additional facet. The table lists only those
+inequalities that are not already implied by the baseline
+inequalities.
+
+For example, in Case~1, corresponding to $(123,132,213)$,
+the upper three-point bound is
+\[
+ U_{(2,3),1}
+ =\min\{t_{13},t_{23},t_{33}\}+\Delta_1+\Delta_2.
+\]
+The constituent involving $t_{23}$ follows from the baseline bounds:
+add $q_2-q_1\leq\Delta_1+t_{23}-t_{21}$ and $q_3\leq t_{22}$.
+The constituents involving $t_{13}$ and $t_{33}$ define the two
+additional facets displayed in Table~\ref{tab:extras}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The four trivariate order-configuration orbits with pairwise distinct coordinate orders and their exact facet counts.}
+\label{tab:counts}
+\begin{tabular}{clrrrr}
+\toprule
+Case & Coordinate orders & Orbit size & Facets & Baseline & Additional\\
+\midrule
+1 & $(123,132,213)$ & 36 & 28 & 26 & 2\\
+2 & $(123,132,231)$ & 36 & 32 & 28 & 4\\
+3 & $(123,213,312)$ & 36 & 29 & 27 & 2\\
+4 & $(123,231,312)$ & 12 & 31 & 27 & 4\\
+\midrule
+ & Total & 120 & 120 & 108 & 12\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Additional facets for the four retained trivariate configurations and their bounds in \cref{thm:three}.}
+\label{tab:extras}
+\begin{tabular}{@{}clp{10.3cm}@{}}
+\toprule
+Case & Theorem bound & Additional facet inequalities\\
+\midrule
+1 & $U_{(2,3),1}$ & $q_2+q_3-q_1\leq\min(t_{13},t_{33})+\Delta_1+\Delta_2$.\\
+\addlinespace[2pt]
+2 & $U_{(1,3),2}$ & $q_1+q_3-q_2\leq t_{22}+\Delta_3$,\\
+  & $U_{(2,3),1}$ & $q_2+q_3-q_1\leq t_{32}+\Delta_1+\Delta_2$,\\
+  & $U_{(1,2),3}$ & $q_1+q_2-q_3\leq t_{12}$,\\
+  & $L$ & $q_1+q_2+q_3\geq L$.\\
+\addlinespace[2pt]
+3 & $U_{(2,3),1}$ & $q_2+q_3-q_1\leq\min(t_{13},t_{23})+\Delta_1$.\\
+\addlinespace[2pt]
+4 & $U_{(1,3),2}$ & $q_1+q_3-q_2\leq t_{32}+\Delta_2$,\\
+  & $U_{(2,3),1}$ & $q_2+q_3-q_1\leq t_{22}+\Delta_1$,\\
+  & $U_{(1,2),3}$ & $q_1+q_2-q_3\leq t_{12}+\Delta_3$,\\
+  & $L$ & $q_1+q_2+q_3\geq L$.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The facet descriptions in Tables~\ref{tab:counts} and~\ref{tab:extras}
+therefore show that the conditions of \cref{thm:three} imply
+$\xi\in \polytope_R$ for every representative with pairwise distinct
+coordinate order strings. Configurations with a repeated order string
+were reduced to the bivariate case at the beginning of this subsection.
+By \cref{lem:data-polytope,lem:mass-copula}, this establishes sufficiency
+for $d=3$ and guarantees the existence of a checkerboard copula
+interpolant, including cases with zero-width bands and repeated
+coordinate values.
+
+Subsections~\ref{app:tables-n4}--\ref{app:tables-n6}
+apply the same facet computation to configurations with
+pairwise distinct coordinate order strings in dimensions
+four through six.
+
+\FloatBarrier
+\raggedbottom
+% BEGIN GENERATED APPENDIX TABLES
+
+
+
+\subsection{Dimension 4}\label{app:tables-n4}\label{app:all-tables}
+This subsection and Subsections~\ref{app:tables-n5} and~\ref{app:tables-n6}
+list the configurations with pairwise distinct coordinate order strings
+in dimensions $4$, $5$, and $6$, respectively, up to coordinate permutations
+and a common relabeling of the three points. The notation and computational
+description below apply to all three dimensions. Repeated strings are handled in
+one lower dimension by \cref{lem:merge,lem:merge-glue}; the retained
+trivariate cases appear in Subsection~\ref{sec:dimension-three}.
+
+There are only six possible order strings. In dimension $d\leq6$,
+the number of labeled coordinate-order lists with no repeated string is
+\[
+ (6)_d=\frac{6!}{(6-d)!}.
+\]
+The orbit sizes therefore sum to $120,360,720,720$ in dimensions
+$3,4,5,6$, respectively. There are four symmetry types in each of
+dimensions three and four, and one in each of dimensions five and six. For $d\geq7$, an order
+string must repeat, so no further direct cases occur.
+
+For each retained representative, we apply the exact facet calculation
+of Subsection~\ref{sec:dimension-three} to the $4^d$ vertices in
+\eqref{eq:general-vertices}. The homogenized vertex matrix has rank
+$3d+4$. Double description \cite{FukudaProdon1996} enumerates all primitive facet normals;
+each is valid on all vertices and has active vertex rows of rank
+$3d+3$. Every facet is a baseline inequality or a constituent of
+\eqref{eq:triple-upper} or \eqref{eq:triple-lower}. Hence the criterion
+implies membership in the data polytope for every retained case.
+
+We use the notation and table conventions of
+Subsection~\ref{sec:dimension-three}, with coordinate
+indices $i=1,\ldots,d$. In the tables below,
+$S=q_1+q_2+q_3$, and $L$ is defined by \eqref{eq:L}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Totals over representatives with pairwise distinct coordinate order strings.}
+\label{tab:all-dimension-totals}
+\begin{tabular}{rrrrrr}
+\toprule
+$d$ & Order lists & Types & Facets & Baseline & Additional\\
+\midrule
+3 & 120 & 4 & 120 & 108 & 12\\
+4 & 360 & 4 & 170 & 139 & 31\\
+5 & 720 & 1 & 56 & 42 & 14\\
+6 & 720 & 1 & 67 & 48 & 19\\
+\bottomrule
+\end{tabular}
+\end{table}
+All facet totals are sums over the retained symmetry representatives.
+The summary includes the four trivariate cases from
+Tables~\ref{tab:counts} and~\ref{tab:extras}; their tables are not repeated here.
+
+The retained configurations form $ 4$ symmetry types, covering all $ 360$ order lists with pairwise distinct coordinate orders.
+{\small\setlength{\tabcolsep}{4.5pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{8pt}
+\begin{longtable}{@{}rlrrrr@{}}
+\caption{Dimension $ 4$: distinct coordinate orders and exact facet counts.}\label{tab:counts-n4}\\
+\toprule
+Case & Coordinate orders & Orbit & Facets & Baseline & Additional\\
+\midrule\endfirsthead
+\multicolumn{6}{l}{\small Table \ref{tab:counts-n4} (continued).}\\
+\toprule
+Case & Coordinate orders & Orbit & Facets & Baseline & Additional\\
+\midrule\endhead
+\midrule
+\multicolumn{6}{r}{\small Continued on next page.}\\
+\endfoot\bottomrule\endlastfoot
+1 & $(123,132,213,231)$ & 72 & 43 & 34 & 9\\
+2 & $(123,132,213,312)$ & 72 & 38 & 34 & 4\\
+3 & $(123,132,213,321)$ & 144 & 44 & 35 & 9\\
+4 & $(123,132,231,321)$ & 72 & 45 & 36 & 9\\
+\midrule
+ & Total & 360 & 170 & 139 & 31\\
+\end{longtable}
+}
+
+{\small\setlength{\tabcolsep}{4.5pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{8pt}
+\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{12.9cm}@{}}
+\caption{Dimension $ 4$: additional facets for the retained configurations.}\label{tab:extras-n4}\\
+\toprule
+Case & Additional inequalities\\
+\midrule\endfirsthead
+\multicolumn{2}{l}{\small Table \ref{tab:extras-n4} (continued).}\\
+\toprule
+Case & Additional inequalities\\
+\midrule\endhead
+\midrule
+\multicolumn{2}{r}{\small Continued on next page.}\\
+\endfoot\bottomrule\endlastfoot
+1 & \(q_2+q_3-q_1\leq \min\{t_{13},t_{33},t_{42}\}+\Delta_{1}+\Delta_{2}\)\newline \(q_1+q_3-q_2\leq \min\{t_{13},t_{22},t_{33}\}+\Delta_{3}+\Delta_{4}\)\newline \(q_1+q_2-q_3\leq \min\{t_{12},t_{32}\}\)\newline \(S\geq L\)\\
+2 & \(q_2+q_3-q_1\leq \min\{t_{13},t_{23},t_{33},t_{43}\}+\Delta_{1}+\Delta_{2}\)\\
+3 & \(q_2+q_3-q_1\leq \min\{t_{13},t_{33},t_{42}\}+\Delta_{1}+\Delta_{2}\)\newline \(q_1+q_3-q_2\leq \min\{t_{13},t_{22},t_{33}\}+\Delta_{3}\)\newline \(q_1+q_2-q_3\leq \min\{t_{12},t_{32}\}+\Delta_{4}\)\newline \(S\geq L\)\\
+4 & \(q_2+q_3-q_1\leq \min\{t_{32},t_{42}\}+\Delta_{1}+\Delta_{2}\)\newline \(q_1+q_3-q_2\leq \min\{t_{22},t_{33},t_{43}\}+\Delta_{3}\)\newline \(q_1+q_2-q_3\leq \min\{t_{12},t_{33},t_{43}\}+\Delta_{4}\)\newline \(S\geq L\)\\
+\end{longtable}
+}
+
+\FloatBarrier
+\subsection{Dimension 5}\label{app:tables-n5}
+The retained configurations form $ 1$ symmetry type, covering all $ 720$ order lists with pairwise distinct coordinate orders.
+{\small\setlength{\tabcolsep}{4.5pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{8pt}
+\begin{longtable}{@{}rlrrrr@{}}
+\caption{Dimension $ 5$: distinct coordinate orders and exact facet counts.}\label{tab:counts-n5}\\
+\toprule
+Case & Coordinate orders & Orbit & Facets & Baseline & Additional\\
+\midrule\endfirsthead
+\multicolumn{6}{l}{\small Table \ref{tab:counts-n5} (continued).}\\
+\toprule
+Case & Coordinate orders & Orbit & Facets & Baseline & Additional\\
+\midrule\endhead
+\midrule
+\multicolumn{6}{r}{\small Continued on next page.}\\
+\endfoot\bottomrule\endlastfoot
+1 & $(123,132,213,231,312)$ & 720 & 56 & 42 & 14\\
+\end{longtable}
+}
+
+{\small\setlength{\tabcolsep}{4.5pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{8pt}
+\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{12.9cm}@{}}
+\caption{Dimension $ 5$: additional facets for the retained configurations.}\label{tab:extras-n5}\\
+\toprule
+Case & Additional inequalities\\
+\midrule\endfirsthead
+\multicolumn{2}{l}{\small Table \ref{tab:extras-n5} (continued).}\\
+\toprule
+Case & Additional inequalities\\
+\midrule\endhead
+\midrule
+\multicolumn{2}{r}{\small Continued on next page.}\\
+\endfoot\bottomrule\endlastfoot
+1 & \(q_2+q_3-q_1\leq \min\{t_{13},t_{23},t_{33},t_{42},t_{53}\}+\Delta_{1}+\Delta_{2}\)\newline \(q_1+q_3-q_2\leq \min\{t_{13},t_{22},t_{33},t_{52}\}+\Delta_{3}+\Delta_{4}\)\newline \(q_1+q_2-q_3\leq \min\{t_{12},t_{23},t_{32},t_{53}\}+\Delta_{5}\)\newline \(S\geq L\)\\[3pt]
+\end{longtable}
+}
+
+\FloatBarrier
+\subsection{Dimension 6}\label{app:tables-n6}
+The retained configurations form $ 1$ symmetry type, covering all $ 720$ order lists with pairwise distinct coordinate orders.
+{\small\setlength{\tabcolsep}{4.5pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{8pt}
+\begin{longtable}{@{}rlrrrr@{}}
+\caption{Dimension $ 6$: distinct coordinate orders and exact facet counts.}\label{tab:counts-n6}\\
+\toprule
+Case & Coordinate orders & Orbit & Facets & Baseline & Additional\\
+\midrule\endfirsthead
+\multicolumn{6}{l}{\small Table \ref{tab:counts-n6} (continued).}\\
+\toprule
+Case & Coordinate orders & Orbit & Facets & Baseline & Additional\\
+\midrule\endhead
+\midrule
+\multicolumn{6}{r}{\small Continued on next page.}\\
+\endfoot\bottomrule\endlastfoot
+1 & $(123,132,213,231,312,321)$ & 720 & 67 & 48 & 19\\
+\end{longtable}
+}
+
+{\small\setlength{\tabcolsep}{4.5pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{8pt}
+\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{12.9cm}@{}}
+\caption{Dimension $ 6$: additional facets for the retained configurations.}\label{tab:extras-n6}\\
+\toprule
+Case & Additional inequalities\\
+\midrule\endfirsthead
+\multicolumn{2}{l}{\small Table \ref{tab:extras-n6} (continued).}\\
+\toprule
+Case & Additional inequalities\\
+\midrule\endhead
+\midrule
+\multicolumn{2}{r}{\small Continued on next page.}\\
+\endfoot\bottomrule\endlastfoot
+1 & \(q_2+q_3-q_1\leq \min\{t_{13},t_{23},t_{33},t_{42},t_{53},t_{62}\}+\Delta_{1}+\Delta_{2}\)\newline \(q_1+q_3-q_2\leq \min\{t_{13},t_{22},t_{33},t_{43},t_{52},t_{63}\}+\Delta_{3}+\Delta_{4}\)\newline \(q_1+q_2-q_3\leq \min\{t_{12},t_{23},t_{32},t_{43},t_{53},t_{63}\}+\Delta_{5}+\Delta_{6}\)\newline \(S\geq L\)\\[3pt]
+\end{longtable}
+}
+
+% END GENERATED APPENDIX TABLES
+
+\FloatBarrier
+\subsection{General proof}\label{subsec:general-proof}\label{subsec:necessity}
+We first establish the necessity of the additional inequalities and then
+combine the preceding finite-dimensional verifications with the
+coordinate-merging and gluing lemmas to complete the proof.
+
+The following lemma establishes the upper three-point inequalities
+\eqref{eq:triple-upper} by combining inclusion--exclusion with
+probability bounds obtained from the uniform margins.
+
+\begin{lemma}\label{lem:upper}
+Let $(\Omega,\mathcal F,\Prob)$ be a probability space, with probability
+measure $\Prob$, and let $\mathbf{U}=(U_1,\ldots,U_d)$ be a random vector on this
+space. Assume that each $U_i$ is uniformly distributed on $[0,1]$.
+For points $\mathbf{x}^{(p)}=(x_1^{(p)},\ldots,x_d^{(p)})\in[0,1]^d$,
+$p=1,2,3$, define
+\[
+ A_p=\bigcap_{i=1}^d
+       \{\omega\in\Omega:U_i(\omega)\leq x_i^{(p)}\},
+ \qquad p=1,2,3.
+\]
+Then, for distinct $a,b,c\in\{1,2,3\}$,
+\[
+ \Prob(A_a)+\Prob(A_b)-\Prob(A_c)\leq U_{(a,b),c}.
+\]
+\end{lemma}
+
+
+\begin{proof}
+Write $H=A_a\cup A_b$ and $K=A_a\cap A_b$. Inclusion--exclusion gives
+\[
+ \Prob(A_a)+\Prob(A_b)-\Prob(A_c)
+ =\Prob(H)+\Prob(K)-\Prob(A_c)
+ \leq\Prob(H)+\Prob(K\setminus A_c).
+\]
+For every $i$, $H\subseteq\{U_i\leq\max(x_i^{(a)},x_i^{(b)})\}$, so
+$\Prob(H)\leq M_d(\mathbf{x}^{(a)}\vee \mathbf{x}^{(b)})$.
+Furthermore,
+\[
+ K\setminus A_c\subseteq
+ \bigcup_{i=1}^d\{x_i^{(c)}<U_i\leq\min(x_i^{(a)},x_i^{(b)})\}.
+\]
+The union bound and the uniform margins bound its probability by the sum
+in \eqref{eq:U}. These two estimates prove the result.
+\end{proof}
+
+The following lemma establishes the lower three-point inequality
+\eqref{eq:triple-lower} by taking expectations of a pointwise bound
+for the sum of the indicators of the three lower-orthant events.
+
+\begin{lemma}\label{lem:lower}
+Let $(\Omega,\mathcal F,\Prob)$ be a probability space, and let
+$\mathbf{U}=(U_1,\ldots,U_d)$ be a random vector such that each
+$U_i$ is uniformly distributed on $[0,1]$.
+For points $\mathbf{x}^{(p)}=(x_1^{(p)},\ldots,x_d^{(p)})\in[0,1]^d$,
+$p=1,2,3$, define
+\[
+ A_p=\bigcap_{i=1}^d
+ \{\omega\in\Omega:U_i(\omega)\leq x_i^{(p)}\},
+ \qquad p=1,2,3.
+\]
+For each $i=1,\ldots,d$, let
+\[
+ \ell_i=\min_{p=1,2,3}x_i^{(p)},
+ \qquad
+ h_i=\max_{p=1,2,3}x_i^{(p)}.
+\]
+Then
+\[
+ \Prob(A_1)+\Prob(A_2)+\Prob(A_3)
+ \geq \sum_{i=1}^d(\ell_i+h_i)-(2d-2).
+\]
+\end{lemma}
+\begin{proof}
+Set $L_i=\boldsymbol{1}_{\{U_i\leq\ell_i\}}$ and
+$H_i=\boldsymbol{1}_{\{U_i\leq h_i\}}$. We claim the pointwise inequality
+\begin{equation}
+ \sum_{p=1}^3\boldsymbol{1}_{A_p}
+ \geq\sum_{i=1}^d(L_i+H_i)-(2d-2).\label{eq:indicator-lower}
+\end{equation}
+If some $H_i=0$, then also $L_i=0$ and the right-hand side is nonpositive.
+Otherwise all $H_i$ equal one and that side is
+$\sum_iL_i-d+2$. It is nonpositive if at most $d-2$ of the $L_i$ equal one.
+If exactly $d-1$ equal one, the remaining coordinate lies below its largest
+threshold, attained by at least one of the three points. All the other
+coordinates lie below every point's thresholds, so at least one event
+$A_p$ occurs. Finally, if all $L_i$ equal one, all three events
+occur, whereas the right-hand side is two. This proves
+\eqref{eq:indicator-lower}. Take expectations and use the uniform margins.
+\end{proof}
+
+We now give the induction completing the proof of the main theorem.
+The direct facet verifications invoked for the configurations with
+pairwise distinct order strings are established in
+Subsections~\ref{sec:dimension-three}--\ref{app:tables-n6}.
+The projection and gluing lemmas in Section~\ref{sec:merging} do not depend on those verifications.
+
+\begin{proof}[Proof of \cref{thm:three}]
+Necessity of the one-point and directed pairwise bounds follows
+from \cref{lem:quasi}, while necessity of the four additional
+inequalities follows from \cref{lem:upper,lem:lower}.
+
+We prove sufficiency by induction on the dimension $d$.
+For $d=2$, \cite[Theorem~2.3]{Mardani2010} gives an
+interpolating copula under the one-point and directed
+pairwise bounds alone. Since necessity of the additional
+inequalities has already been established, these
+inequalities are redundant in this dimension.
+Now let $d\geq3$ and assume that the conditions of
+\cref{thm:three} are sufficient in dimension $d-1$.
+
+Consider three prescribed points
+$\mathbf{x}^{(1)},\mathbf{x}^{(2)},\mathbf{x}^{(3)}
+\in[0,1]^d$ and values $q_1,q_2,q_3$ satisfying
+all the conditions of \cref{thm:three}.
+Assign to each coordinate an order string representing
+the relative ordering of the three prescribed points,
+choosing any consistent ordering when some coordinate
+values coincide.
+
+Suppose first that two coordinates have the same
+order string. By permuting coordinates and relabeling
+the prescribed points, we may assume that these are
+the first two coordinates, both with order $123$.
+By \cref{lem:merge}, there exist numbers
+$0\leq z_1\leq z_2\leq z_3\leq1$ and a bivariate
+copula $B$ such that
+\[
+ B(x_1^{(p)},x_2^{(p)})=z_p,
+ \qquad p=1,2,3,
+\]
+and the reduced data
+\[
+ \widetilde{\mathbf{x}}^{(p)}
+ =(z_p,x_3^{(p)},\ldots,x_d^{(p)}),
+ \qquad p=1,2,3,
+\]
+with the same prescribed values $q_p$, satisfy
+all the conditions of \cref{thm:three} in dimension
+$d-1$. By the induction hypothesis, there exists
+a $(d-1)$-copula $\widetilde C$ satisfying
+\[
+ \widetilde C(\widetilde{\mathbf{x}}^{(p)})=q_p,
+ \qquad p=1,2,3.
+\]
+The gluing construction of \cref{lem:merge-glue}
+then produces a $d$-copula interpolating the
+original data.
+
+It remains to consider configurations in which
+all coordinate order strings are distinct.
+Since there are only six possible order strings,
+such configurations can occur only for $d\leq6$.
+For $3\leq d\leq6$, the exact facet computations
+in Subsections~\ref{sec:dimension-three}--\ref{app:tables-n6}
+show that the
+conditions of \cref{thm:three} imply every facet
+inequality of the corresponding data polytope
+$\polytope_R$. By \cref{lem:data-polytope}, the prescribed
+data therefore admit a copula interpolant.
+
+Thus sufficiency holds in dimension $d$ in both
+cases, completing the induction.
+
+We next establish the checkerboard construction
+and the bound on its support. By
+\cref{lem:data-polytope}, the admissible data vector
+$\xi$ belongs to
+\[
+ \polytope_R=\operatorname{conv}
+ \{\bfv^{(a)}:a\in\{1,2,3,4\}^d\}
+ \subseteq\R^{3d+3}.
+\]
+By Carath\'eodory's theorem, $\xi$ can be expressed
+as a convex combination of at most $3d+4$ of
+these vectors:
+\[
+ \xi=\sum_{j=1}^m\lambda_j\bfv^{(a^{(j)})}.
+ \qquad
+ m\leq3d+4,\quad
+ \lambda_j\geq0,\quad
+ \sum_{j=1}^m\lambda_j=1.
+\]
+Assigning the weights $\lambda_j$ to the
+corresponding grid cells and zero mass to all
+other cells gives nonnegative cell masses
+satisfying the marginal and interpolation
+constraints. By \cref{lem:mass-copula}, these masses
+define a checkerboard copula on the grid
+generated by the prescribed points, with at
+most $3d+4$ cells of positive mass.
+
+The construction also applies when coordinate
+values coincide or lie on the boundary of
+$[0,1]$, since zero-width bands necessarily
+have zero mass.
+\end{proof}
+
+
+\FloatBarrier
+\section{Conclusions}
+
+The cell-mass representation gives a complete criterion for copula
+interpolation at three prescribed points. The coordinate-projection
+and gluing lemmas reduce every repeated coordinate ordering to a
+lower-dimensional problem. Only ten symmetry types with pairwise
+distinct coordinate orders require direct facet verification in
+dimensions three through six. Exact facet calculations and rational
+projection certificates establish sufficiency, and the data-polytope
+representation yields a checkerboard interpolant with at most $3d+4$
+cells of positive mass.
+
+
+Extending this approach to four prescribed points presents a
+substantially larger computational problem. There are $4!=24$
+possible coordinate orderings. Provided that a suitable analogue
+of the coordinate-projection lemma can be established, repeated
+orderings could again be eliminated, leaving configurations in
+dimensions at most $24$. The configuration containing all $24$
+distinct orderings is unique up to coordinate permutations.
+Every smaller configuration without repetitions can be embedded
+in this configuration by setting all four thresholds in each
+additional coordinate equal to one.
+
+However, the induced grid in dimension $24$ has
+$
+ N=5^{24}
+ \approx5.96\times10^{16}
+$
+cells, and hence the same number of mass-tensor entries.
+Storing one eight-byte number per entry would already require
+approximately $477$ petabytes. The corresponding data vectors
+have $4\cdot24+4=100$ coordinates, so a straightforward explicit
+construction involves on the order of
+$100N\approx6\times10^{18}$ scalar-entry operations, before
+the facet enumeration begins. Even at a hypothetical sustained
+rate of $10^9$ complete cell vectors per second, generating
+these vectors alone would take approximately $1.9$ years.
+This is an illustrative estimate, rather than a measured
+running time: the additional cost of exact facet enumeration
+depends on the numbers of intermediate generators and final
+facets, which are not known. The storage requirements and
+computational scale therefore make a direct extension of the
+explicit enumeration strategy impractical.
+An extension to four points would consequently benefit from
+further structural reductions or methods that avoid explicitly
+enumerating the entire grid.
+
+
+
+\begin{thebibliography}{99}
+\bibitem{Als93}
+C.~Alsina, R.~B.~Nelsen, and B.~Schweizer,
+\emph{On the characterization of a class of binary operations on
+distribution functions},
+Statistics \& Probability Letters \textbf{17} (1993), 85--89.
+\href{https://doi.org/10.1016/0167-7152(93)90001-Y}
+{doi:10.1016/0167-7152(93)90001-Y}.
+
+\bibitem{ARIASGARCIA20201}
+J.~J.~Arias-Garc\'ia, R.~Mesiar, and B.~De Baets,
+\emph{A hitchhiker's guide to quasi-copulas},
+Fuzzy Sets and Systems \textbf{393} (2020), 1--28.
+\href{https://doi.org/10.1016/j.fss.2019.06.009}
+{doi:10.1016/j.fss.2019.06.009}.
+
+\bibitem{DeBaets2013}
+B.~De Baets, H.~De Meyer, J.~Fern\'andez-S\'anchez, and M.~\'Ubeda-Flores,
+\emph{On the existence of a trivariate copula with given values of a
+trivariate quasi-copula at several points},
+Fuzzy Sets and Systems \textbf{228} (2013), 3--14.
+\href{https://doi.org/10.1016/j.fss.2012.07.006}{doi:10.1016/j.fss.2012.07.006}.
+
+\bibitem{durante2015principles}
+F.~Durante and C.~Sempi,
+\emph{Principles of Copula Theory},
+Chapman \& Hall/CRC, Boca Raton, 2015.
+
+
+\bibitem{FukudaProdon1996}
+K.~Fukuda and A.~Prodon,
+\emph{Double description method revisited},
+in Combinatorics and Computer Science,
+Lecture Notes in Computer Science, vol.~1120,
+Springer, Berlin, 1996, pp.~91--111.
+
+\bibitem{Klement2023}
+E.~P.~Klement, D.~Kokol Bukov\v{s}ek, M.~Omladi\v{c},
+S.~Saminger-Platz, and N.~Stopar,
+\emph{Multivariate copulas with given values at two arbitrary points},
+Statistical Papers \textbf{64} (2023), 2015--2055.
+\href{https://doi.org/10.1007/s00362-022-01362-4}{doi:10.1007/s00362-022-01362-4}.
+
+\bibitem{Mardani2010}
+H.~A.~Mardani-Fard, S.~M.~Sadooghi-Alvandi, and Z.~Shishebor,
+\emph{Bounds on bivariate distribution functions with given margins and
+known values at several points},
+Communications in Statistics---Theory and Methods \textbf{39} (2010),
+3596--3621.
+\href{https://doi.org/10.1080/03610920903268857}{doi:10.1080/03610920903268857}.
+
+\bibitem{Nel05}
+R.~B.~Nelsen,
+\emph{An Introduction to Copulas}, 2nd ed.,
+Springer, New York, 2006.
+
+\bibitem{Schrijver1986}
+A.~Schrijver,
+\emph{Theory of Linear and Integer Programming},
+John Wiley \& Sons, Chichester, 1986.
+
+\bibitem{Sklar1959229}
+A.~Sklar,
+\emph{Fonctions de r\'epartition \`a $n$ dimensions et leurs marges},
+Publications de l'Institut de Statistique de l'Universit\'e de Paris
+\textbf{8} (1959), 229--231.
+
+\bibitem{OVZ}
+M.~Omladi\v{c}, M.~Vuk, and A.~Zalar,
+\emph{A linear programming approach to finite copula interpolation},
+\url{https://zalara.github.io/Papers/linear_programming_approach_to_finite_copula_interpolation.pdf}.
+\bibitem{Code}
+M.~Vuk and A.~Zalar,
+\emph{Copula three point interpolation: verification code},
+version \codetag,
+\href{\coderepo/tree/\codetag}{\nolinkurl{\coderepo/tree/\codetag}}.
+
+\end{thebibliography}
+\end{document}
