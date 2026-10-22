@@ -1,6 +1,6 @@
-# Facets of the data polytopes P_R (Lemmas lem:facets and lem:finite-bases), and the
-# independent polytope identity P_R = {ξ : criterion_family(r)} (Theorem thm:three
-# for the given order configuration).
+# Facets of the data polytopes P_R (Section 5, Subsections sec:dimension-three to
+# app:tables-n6), and the independent polytope identity P_R = {ξ : criterion_family(r)}
+# (Theorem 3.1, thm:three, for the given order configuration).
 
 const EXACT = CDDLib.Library(:exact)
 
@@ -35,7 +35,7 @@ function check_facets(r, Y)
         s = y' * H
         all(>=(0), s) || error("invalid inequality $y")
         # tight vertices are orthogonal to y ≠ 0, so their rank is at most 3n+3
-        rank_at_least(H[:, vec(s) .== 0], 3n + 3) || error("$y is not a facet")
+        exact_rank(H[:, vec(s) .== 0]) == 3n + 3 || error("$y is not a facet")
     end
     return true
 end
@@ -63,22 +63,23 @@ end
 Facet normals of `P_R` obtained from the theorem's inequalities: once
 `family_equals_polytope(r)` holds, every facet of `P_R` occurs in
 `criterion_family(r)`, so the facets are exactly the family inequalities whose
-tight vertices have rank `3n+3`. Much faster than `facet_normals` for `n = 6`.
+tight vertices have rank `3n+3`. A second route to the facets, independent of
+the vertex-to-facet conversion.
 """
 function facet_normals_from_family(r)
     family_equals_polytope(r) || error("P_R ≠ P_family for r = $r")
     n = size(r, 1)
     H = homogenize(vertices(r))
     Y = unique(f.normal for f in criterion_family(r))
-    return sort!(filter(y -> rank_at_least(H[:, vec(y' * H) .== 0], 3n + 3), Y))
+    return sort!(filter(y -> exact_rank(H[:, vec(y' * H) .== 0]) == 3n + 3, Y))
 end
 
 """
     counts = facet_counts(r; method = :cdd)
 
 Enumerate and verify the facets of `P_R` for the rank matrix `r` and count them in
-the categories of the article: total, baseline (grid, Fréchet, pair), additional
-upper and additional lower facets, plus facets outside the theorem (`unknown`,
+the categories of Tables tab:counts and tab:counts-n4..n6: total, baseline
+(δ_ij ≥ 0, (FH), (pair)) and additional facets, split into upper and lower ones, plus facets outside the theorem (`unknown`,
 which must be zero). `method` is `:cdd` (vertex-to-facet conversion) or `:family`
 (`facet_normals_from_family`).
 """

@@ -1,11 +1,11 @@
-# Checkerboard interpolants for concrete data (Lemma lem:grid, eqs. construction-lp
-# and checker-formula).
+# Checkerboard interpolants for concrete data (Lemmas lem:mass-copula and
+# lem:data-polytope, eq. checker-copula).
 
 """
     (t, r) = grid(xs)
 
-Thresholds `t[i, 0:4]` (stored as `t[i, 1:5]`) and the rank matrix `r` (`n × 3`)
-of the three points `xs`, ties broken by label.
+Grid nodes `t[i, 0:4]` (eq. positions, stored as `t[i, 1:5]`) and the position
+matrix `r` (`n × 3`, eq. position-matrix) of the three points `xs`, ties broken by label.
 """
 function grid(xs)
     n = length(xs[1])
@@ -28,9 +28,11 @@ cells(n) = [reverse(a) for a in Iterators.product(ntuple(_ -> 1:4, n)...)][:]
 """
     (status, v) = checkerboard_masses(xs, q)
 
-Solve the finite mass problem (construction-lp) exactly. Return
-`(:feasible, m)` with masses `m[a]` for the cells `cells(n)` (lexicographic), or
-`(:infeasible, y)` with a verified Farkas certificate.
+Decide exactly whether `ξ = A_{ΔR} m` has a solution `m ≥ 0`, `Σ m = 1` (Lemma
+lem:data-polytope). Return `(:feasible, m)` with masses `m[a]` for the cells
+`cells(n)` (lexicographic), or `(:infeasible, y)` with a verified Farkas
+certificate. A feasible `m` is a basic solution of the `3n+4` equations, so at
+most `3n+4` cells carry positive mass (Theorem 3.1).
 """
 function checkerboard_masses(xs, q)
     n = length(xs[1])
@@ -46,7 +48,7 @@ end
 """
     C = checkerboard_copula(xs, m)
 
-The checkerboard distribution function of eq. (checker-formula) for the grid of
+The checkerboard copula of eq. (checker-copula) for the grid of
 `xs` and cell masses `m` (in the order `cells(n)`).
 """
 function checkerboard_copula(xs, m)

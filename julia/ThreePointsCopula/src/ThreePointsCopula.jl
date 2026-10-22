@@ -2,9 +2,12 @@ module ThreePointsCopula
 
 using Polyhedra
 import CDDLib
+import MathOptInterface as MOI
+import Nemo
 
-export orbit, order_matrix_orbits, min_representative, rank_matrix, order_string
-export vertices, homogenize, exact_rank, rank_mod_p, rank_at_least, primitive
+export orbit, order_matrix_orbits, min_representative, rank_matrix, position_matrix, order_string
+export distinct_orders, distinct_order_orbits
+export vertices, homogenize, exact_rank, primitive
 export Inequality, criterion_family, satisfies_criterion
 export facet_normals, facet_normals_from_family, check_facets, classify, facet_counts, family_equals_polytope
 export exact_feasibility, check_feasible, check_infeasible

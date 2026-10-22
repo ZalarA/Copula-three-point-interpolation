@@ -76,32 +76,33 @@ multipliers are always rechecked exactly. See
 
 ## Julia verification
 
-Requires **Julia 1.11 or later**. Install the dependencies once (CDDLib and
-Polyhedra, pinned in `Manifest.toml`):
+Requires **Julia 1.11 or later**. Install the dependencies once (CDDLib,
+Polyhedra, MathOptInterface and Nemo, pinned in `Manifest.toml`):
 
 ```sh
 julia --project=julia/ThreePointsCopula -e "using Pkg; Pkg.instantiate()"
 ```
 
-Run the test suite (about 1–2 minutes):
+Run the test suite (about 2 minutes: dimensions 3–5, one order of `s`):
 
 ```sh
 julia --project=julia/ThreePointsCopula -e "using Pkg; Pkg.test()"
 ```
 
-Setting the environment variable `TPC_FULL=1` extends the tests to dimensions
-4–6 and all six orders of the selected coordinate.
+Setting the environment variable `TPC_FULL=1` extends the tests to dimension 6
+and all six orders of the selected coordinate `s`.
 
-Run the full verification for dimensions n = 2..6 (about 45 minutes):
+Run the full verification for dimensions d = 3..6 and all six orders of `s`
+(about 6 minutes):
 
 ```sh
 julia --project=julia/ThreePointsCopula julia/ThreePointsCopula/scripts/verify_all.jl
 ```
 
-Selected dimensions can be passed as arguments, e.g. `verify_all.jl 5`. For
-n = 6 the facets are by default derived from the theorem's inequalities after
-the polytope equality has been proven; `--cdd` forces a full cdd facet
-enumeration for n = 6 as well (several hours).
+Selected dimensions can be passed as arguments, e.g. `verify_all.jl 5`. The
+script compares the computed count rows, additional facet inequalities and
+totals with the tables parsed from `TeX/Manuscript.tex`, and prints `PASS` or
+`FAIL`.
 
 See [`julia/README.md`](julia/README.md) for a mapping of each verified claim to
 the code, and [`julia/VERIFICATION_REPORT.md`](julia/VERIFICATION_REPORT.md) for

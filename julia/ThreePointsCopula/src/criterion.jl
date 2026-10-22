@@ -1,8 +1,9 @@
 # The inequalities of Theorem 3.1 (thm:three).
 #
-# `criterion_family(r)` writes them as linear inequalities in ξ for a fixed rank
-# matrix `r`, directly from the formulas (FH), (pair), (triple-upper), (triple-lower):
-# every coordinate is x_i^p = t_{i, r_ip} = δ_{i1} + … + δ_{i, r_ip}, and every
+# `criterion_family(r)` writes them as linear inequalities in ξ for a fixed position
+# matrix `r`, directly from the formulas (FH), (pair), (triple-upper) with U_{(a,b),c}
+# of eq. (U), and (triple-lower) with L of eq. (L):
+# every coordinate is x_i^p = t_{i, r_ip} = δ_{i1} + … + δ_{i, r_ip} (eq. points-by-delta), and every
 # maximum, minimum of two coordinates and positive part is resolved by the ranks.
 # Ties have zero band width, so the rank order is a valid weak order of the values.
 # Minima over coordinates are expanded into one inequality per coordinate.
@@ -31,7 +32,7 @@ isbaseline(ineq::Inequality) = ineq.family in BASELINE
     ineqs = criterion_family(r)
 
 All linear constituents of the inequalities of Theorem 3.1 together with the grid
-inequalities `δ_ij ≥ 0`, for the rank matrix `r` (`n × 3`). Zero normals (trivial
+inequalities `δ_ij ≥ 0`, for the position matrix `r` (`n × 3`). Zero normals (trivial
 inequalities `0 ≥ 0`) are dropped; duplicates within a family are kept once.
 """
 function criterion_family(r)
@@ -76,7 +77,7 @@ function criterion_family(r)
              sum(pos(i, a, b) for i in 1:n) - q(a) + q(b))
     end
 
-    # (triple-upper): q_a + q_b - q_c ≤ min_k max(x_k^a, x_k^b) + Σ_i (min(x_i^a, x_i^b) - x_i^c)_+
+    # (triple-upper): q_a + q_b - q_c ≤ U_{(a,b),c} = min_k max(x_k^a, x_k^b) + Σ_i (min(x_i^a, x_i^b) - x_i^c)_+
     for (a, b, c) in ((2, 3, 1), (1, 3, 2), (1, 2, 3))
         leak = sum(pos(i, lo(i, a, b), c) for i in 1:n)
         for k in 1:n
@@ -85,7 +86,7 @@ function criterion_family(r)
         end
     end
 
-    # (triple-lower): q_1 + q_2 + q_3 ≥ Σ_i (ℓ_i + h_i) - (2n - 2)
+    # (triple-lower): q_1 + q_2 + q_3 ≥ L = Σ_i (ℓ_i + h_i) - (2n - 2)
     lowest(i) = findfirst(==(1), r[i, :])
     highest(i) = findfirst(==(3), r[i, :])
     add!(:lower, "S ≥ B",
@@ -100,8 +101,8 @@ end
 W(x) = max(0, sum(x) - length(x) + 1)
 M(x) = minimum(x)
 D(xa, xb) = sum(max.(xa .- xb, 0))
-T(xa, xb, xc) = M(max.(xa, xb)) + sum(max.(min.(xa, xb) .- xc, 0))
-function lower_bound(xs)
+U(xa, xb, xc) = M(max.(xa, xb)) + sum(max.(min.(xa, xb) .- xc, 0))
+function L(xs)
     n = length(xs[1])
     ℓ = min.(xs...)
     h = max.(xs...)
@@ -123,7 +124,7 @@ function satisfies_criterion(xs, q)
         a != b && (q[a] - q[b] <= D(xs[a], xs[b]) || return false)
     end
     for (a, b, c) in ((2, 3, 1), (1, 3, 2), (1, 2, 3))
-        q[a] + q[b] - q[c] <= T(xs[a], xs[b], xs[c]) || return false
+        q[a] + q[b] - q[c] <= U(xs[a], xs[b], xs[c]) || return false
     end
-    return sum(q) >= lower_bound(xs)
+    return sum(q) >= L(xs)
 end

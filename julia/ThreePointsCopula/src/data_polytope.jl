@@ -1,6 +1,7 @@
-# The data polytope P_R of Section 5 (eq. general-vertices).
+# The data polytope P_R = conv{v^(a)} of Subsection 2.3 (eqs. general-vertices and
+# polytope, Lemma lem:data-polytope) for k = 3 points in dimension n (d in the article).
 #
-# Coordinates of ξ ∈ R^{3n+3}: δ_{i1}, δ_{i2}, δ_{i3} for i = 1..n, then q_1, q_2, q_3.
+# Coordinates of ξ ∈ R^{3n+3} (eq. z): δ_{i1}, δ_{i2}, δ_{i3} for i = 1..n, then q_1, q_2, q_3.
 # Homogenized vectors have one more entry, the constant 1, at index 3n+4.
 # An inequality is stored as its normal y, meaning y ⋅ (ξ, 1) ≥ 0.
 
@@ -14,9 +15,10 @@ const_index(n) = 3n + 4
 """
     V = vertices(r)
 
-Return the `4^n` vectors `v_a ∈ ℤ^{3n+3}` of eq. (general-vertices) for the rank
-matrix `r` (`n × 3`), as the columns of the matrix `V`. The cells
-`a ∈ {1,2,3,4}^n` are listed in lexicographic order.
+Return the `4^n` vectors `v^(a) ∈ ℤ^{3n+3}` of eq. (general-vertices) for the
+position matrix `r` (`n × 3`), as the columns of the matrix `V = A_{ΔR}`: rows
+`(A_Δ)_{(i,j),a} = 1{a_i = j}` (j = 1, 2, 3) and `(A_R)_{p,a} = ∏_i 1{a_i ≤ r_ip}`.
+The cells `a ∈ {1,2,3,4}^n` are listed in lexicographic order.
 """
 function vertices(r)
     n = size(r, 1)
@@ -40,69 +42,10 @@ homogenize(V) = vcat(V, ones(Int, 1, size(V, 2)))
 """
     k = exact_rank(A)
 
-Rank of the integer or rational matrix `A`, computed by Gaussian elimination in
-exact rational arithmetic.
+Rank of the integer or rational matrix `A` over ℚ, computed exactly by Nemo (FLINT).
 """
-function exact_rank(A)
-    M = Matrix{Rational{BigInt}}(A)
-    m, n = size(M)
-    rank = 0
-    for col in 1:n
-        pivot = findfirst(i -> !iszero(M[i, col]), rank+1:m)
-        pivot === nothing && continue
-        pivot += rank
-        rank += 1
-        M[rank, :], M[pivot, :] = M[pivot, :], M[rank, :]
-        for i in rank+1:m
-            iszero(M[i, col]) && continue
-            M[i, :] .-= (M[i, col] / M[rank, col]) .* M[rank, :]
-        end
-        rank == m && break
-    end
-    return rank
-end
-
-"""
-    k = rank_mod_p(A, p = 2^31 - 1)
-
-Rank of the integer matrix `A` over the field ℤ/pℤ. It never exceeds the rank of
-`A` over ℚ (a nonzero minor modulo `p` is a nonzero integer minor).
-"""
-function rank_mod_p(A, p = 2^31 - 1)
-    M = mod.(Int.(A), p)
-    m, n = size(M)
-    rank = 0
-    for col in 1:n
-        pivot = findfirst(i -> M[i, col] != 0, rank+1:m)
-        pivot === nothing && continue
-        pivot += rank
-        rank += 1
-        for j in col:n
-            M[rank, j], M[pivot, j] = M[pivot, j], M[rank, j]
-        end
-        inv = invmod(M[rank, col], p)
-        for i in rank+1:m
-            f = mul_mod(M[i, col], inv, p)
-            f == 0 && continue
-            for j in col:n
-                M[i, j] = mod(M[i, j] - mul_mod(f, M[rank, j], p), p)
-            end
-        end
-        rank == m && break
-    end
-    return rank
-end
-
-mul_mod(a, b, p) = Int(widemul(a, b) % p)
-
-"""
-    rank_at_least(A, k)
-
-Decide exactly whether the integer matrix `A` has rank at least `k` over ℚ. The
-modular rank is a lower bound and usually settles it; otherwise the rational rank
-is computed.
-"""
-rank_at_least(A, k) = rank_mod_p(A) >= k || exact_rank(A) >= k
+exact_rank(A::AbstractMatrix{<:Integer}) = Nemo.rank(Nemo.matrix(Nemo.ZZ, A))
+exact_rank(A::AbstractMatrix) = Nemo.rank(Nemo.matrix(Nemo.QQ, Rational{BigInt}.(A)))
 
 """
     y = primitive(v)

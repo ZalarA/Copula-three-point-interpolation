@@ -1,11 +1,11 @@
-# The selected-coordinate projection lemma (lem:merge-selected), in the weighted
-# form with arbitrary nonnegative band totals for the remaining columns (Section 4).
+# The coordinate-merging lemma (Lemma 4.1, lem:merge), in the weighted form with
+# arbitrary nonnegative aggregate band widths T_{τ,k} for the remaining columns.
 #
 # Variables (40 entries of every affine form):
 #   1:3    widths of u (u^1 ≤ u^2 ≤ u^3);  4:6  widths of v;  7:9  widths of s
 #          (in the order of s); the fourth width is one minus the first three,
-#   10:33  four nonnegative band totals for each of the six orders of the other
-#          columns (orders as `PERMS3`), T[τ, j] at 9 + 4(τ - 1) + j,
+#   10:33  the four aggregate band widths T_{τ,1..4} for each of the six orders τ
+#          of the remaining columns y_j (orders as `PERMS3`), T[τ, j] at 9 + 4(τ - 1) + j,
 #   34:36  q_1, q_2, q_3,
 #   37     the constant 1,
 #   38:40  z^1, z^2, z^3 (the merged column, the unknowns to eliminate).
@@ -40,7 +40,7 @@ function width_column(order, first)
     Column([sum(mvar(first + j - 1) for j in 1:rank[p]) for p in 1:3], rank, MONE)
 end
 
-"The group of remaining columns with order `PERMS3[τ]`, given by its band totals."
+"The group I_τ of remaining columns with order `PERMS3[τ]`, given by its aggregate band widths."
 function group_column(τ)
     T(j) = mvar(9 + 4 * (τ - 1) + j)
     rank = rank_matrix(reshape(PERMS3[τ], 1, 3))[1, :]
@@ -55,14 +55,15 @@ higher(c::Column, a, b) = c.rank[a] > c.rank[b] ? a : b
 lower_(c::Column, a, b) = c.rank[a] > c.rank[b] ? b : a
 
 """
-    rows = three_point_rows(cols, val, selected)
+    rows = three_point_rows(cols, val, selected; triple = true)
 
 The inequalities of Theorem 3.1 as rows `y ⋅ (variables) ≥ 0` for the columns
-`cols` and prescribed values `val(p)`, with one-point upper bounds and the outer
-maximum of the upper three-point bounds only for the columns in `selected`
-(indices into `cols`). Every summed term is weighted by the column weight.
+`cols` and prescribed values `val(p)`, with one-point upper bounds and the
+constituents of the outer minimum in (triple-upper) only for the columns in
+`selected` (indices into `cols`). Every summed term is weighted by the column
+weight. With `triple = false` only (FH) and (pair) are returned.
 """
-function three_point_rows(cols, val, selected)
+function three_point_rows(cols, val, selected; triple = true)
     rows = Vector{Int}[]
     total = sum(c.weight for c in cols)
     for p in 1:3
@@ -75,6 +76,7 @@ function three_point_rows(cols, val, selected)
     for a in 1:3, b in 1:3                                                  # (4)
         a != b && push!(rows, sum(pospart(c, a, b) for c in cols) - val(a) + val(b))
     end
+    triple || return rows
     for (a, b, c) in ((2, 3, 1), (1, 3, 2), (1, 2, 3))                      # (5)
         leak = sum(pospart(col, lower_(col, a, b), c) for col in cols)
         for k in selected
@@ -89,7 +91,7 @@ function three_point_rows(cols, val, selected)
     return rows
 end
 
-"The 36 ordered-grid rows: nonnegative widths of u, v, s and nonnegative band totals."
+"The 36 ordered-grid rows: nonnegative band widths of u, v, s and T_{τ,k} ≥ 0."
 function grid_rows()
     rows = Vector{Int}[]
     for first in (1, 4, 7)
@@ -107,7 +109,9 @@ s_column(sorder) = width_column(sorder, 7)
 """
     H = merge_hypotheses(sorder)
 
-The rows (H1)–(H6) and the ordered-grid rows for the order `sorder` of `s`.
+The 67 hypotheses φ_ℓ ≥ 0 of eq. (identity) for the order `sorder` of `s`: the
+conditions of Theorem 3.1 for (u, v, s, y_1, …, y_r), with one-point upper bounds
+and outer-minimum constituents for u, v, s only, and the ordered-grid rows.
 """
 function merge_hypotheses(sorder)
     cols = [u_column(), v_column(), s_column(sorder), (group_column(τ) for τ in 1:6)...]
@@ -117,15 +121,17 @@ end
 """
     C = merge_conclusion(sorder)
 
-The rows (R1)–(R6), (C1)–(C4), the order rows `0 ≤ z¹ ≤ z² ≤ z³ ≤ 1` and the
-ordered-grid rows, for the order `sorder` of `s`.
+The augmented selected system of the proof of Lemma 4.1 for the order `sorder`
+of `s`: the conditions of Theorem 3.1 for the reduced columns (z, s, y_1, …, y_r)
+with one-point upper bounds and outer-minimum constituents for z and s, the
+bivariate conditions (C1)–(C2) for z at (u, v), the bound `z³ ≤ 1` and the
+ordered-grid rows.
 """
 function merge_conclusion(sorder)
     reduced = [merged_column(), s_column(sorder), (group_column(τ) for τ in 1:6)...]
     bivariate = [u_column(), v_column()]
-    order = [mz(1), mz(2) - mz(1), mz(3) - mz(2), MONE - mz(3)]
     rows = [grid_rows(); three_point_rows(reduced, mq, 1:2);
-            three_point_rows(bivariate, mz, 1:2); order]
+            three_point_rows(bivariate, mz, 1:2; triple = false); [MONE - mz(3)]]
     return unique(filter(r -> any(!iszero, r), rows))
 end
 
@@ -170,11 +176,11 @@ end
 """
     result = verify_merging(sorder)
 
-Verify the selected-coordinate projection lemma for one order of `s`: every
-inequality of the projection of the conclusion system onto the data variables is
-a nonnegative combination of the hypotheses. Each combination is rechecked
-exactly. Returns the counts of hypotheses, conclusion rows, distinct nonzero
-z-directions, projected rows, and certified rows.
+Verify Lemma 4.1 for one order of `s`: every inequality (projected) of the
+projection of the augmented selected system onto the data variables is a
+nonnegative combination (identity) of the hypotheses. Each combination is
+rechecked exactly. Returns the counts of hypotheses, rows of the augmented
+system, distinct nonzero z-directions, projected rows, and certified rows.
 """
 function verify_merging(sorder)
     H = merge_hypotheses(sorder)

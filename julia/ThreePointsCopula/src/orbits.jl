@@ -129,6 +129,28 @@ function rank_matrix(R)
     return r
 end
 
+"Alias of `rank_matrix`: the position matrix `R = [r_ip]` of eq. (position-matrix)."
+const position_matrix = rank_matrix
+
+"""
+    distinct_orders(R)
+
+Whether the rows (coordinate order strings) of the order matrix `R` are pairwise
+distinct. Only such configurations need a direct facet computation (Section 5).
+"""
+distinct_orders(R) = allunique(eachrow(R))
+
+"""
+    orbits = distinct_order_orbits(d)
+
+The orbits of `d × 3` order matrices with pairwise distinct order strings, sorted
+by their lexicographically smallest member (the canonical representative). The
+case numbers of Tables tab:counts and tab:counts-n4..n6 follow this order.
+"""
+distinct_order_orbits(d) =
+    sort!(filter(o -> distinct_orders(first(o)), order_matrix_orbits(d, 3)),
+          by = o -> vec(min_representative(o)'))
+
 """
     s = order_string(R)
 
