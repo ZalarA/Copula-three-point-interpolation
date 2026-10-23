@@ -12,8 +12,7 @@ arithmetic only; no floating-point tolerances are involved in any accepted resul
 
 | Directory | Contents |
 | --- | --- |
-| `Python-code-new/` | Python verification of all computational claims (facets, projection lemma, examples, tables) |
-| `python-code/` | Stand-alone Python verifier of the projection (merging) lemma with its own certificate |
+| `Python/` | Python verification of all computational claims (facets, projection lemma, examples, tables) |
 | `julia/ThreePointsCopula/` | Independent Julia re-verification, written without using the Python code or certificates |
 | `TeX/` | The manuscript |
 
@@ -28,7 +27,7 @@ so no packages need to be installed. On systems where Python is called
 ### Full verification
 
 ```sh
-cd Python-code-new
+cd Python
 python run_all.py
 ```
 
@@ -37,9 +36,9 @@ double-description method, checks every facet against the theorem's
 inequality families, reconstructs the projection multiplier rays and verifies
 all 3,216 rational certificate identities, checks the worked examples and
 regenerates the tables. A failed check stops the run with a nonzero exit
-status. A successful run writes its output to `Python-code-new/results/`,
+status. A successful run writes its output to `Python/results/`,
 ending with `run_summary.json` containing `"complete": true`. The output can be
-compared with `Python-code-new/reference_results/`.
+compared with `Python/reference_results/`.
 
 For a fast installation check, `python run_all.py --quick` skips the fresh
 facet enumeration and only checks the saved facet normals. It does **not**
@@ -48,7 +47,7 @@ establish completeness of the facet lists.
 Individual parts can also be run separately:
 
 ```sh
-cd Python-code-new
+cd Python
 python generate_order_classes.py --dimension 4        # symmetry types
 python compute_extreme_rays.py --dimensions 2 3 4 5 6 # facet enumeration
 python compute_merging_rays.py                        # projection lemma
@@ -57,8 +56,8 @@ python generate_tables.py                             # LaTeX/CSV tables
 python -m unittest discover -s tests -v               # regression tests
 ```
 
-See [`Python-code-new/README.md`](Python-code-new/README.md) and
-`Python-code-new/docs/` for details.
+See [`Python/README.md`](Python/README.md) and
+`Python/docs/` for details.
 
 ### Projection lemma only
 
