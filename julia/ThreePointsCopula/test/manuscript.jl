@@ -14,7 +14,8 @@ include("tex_tables.jl")
     @test position_matrix([2 3 1]) == [3 1 2]          # order string 231 ↦ row (3,1,2)
     @test rank_matrix([1 2 3; 1 3 2; 3 1 2]) == [1 2 3; 1 3 2; 2 3 1]
     @test rank_matrix(rank_matrix([2 3 1; 3 1 2])) == [2 3 1; 3 1 2]
-    @test order_string([1 2 3; 1 3 2]) == "(123,132)"
+    @test order_string([1 2 3; 1 3 2]) == "[1 2 3; 1 3 2]"
+    @test article_order_matrix("(123,132)") == [1 2 3; 1 3 2]
 end
 
 @testset "Orbits with pairwise distinct order strings (Sections 5.1-5.2)" begin
@@ -52,7 +53,7 @@ end
 
 @testset "Trivariate facets: Tables tab:counts and tab:extras" begin
     reps = [min_representative(o) for o in distinct_order_orbits(3)]
-    @test order_string.(reps) == ["(123,132,213)", "(123,132,231)", "(123,213,312)", "(123,231,312)"]
+    @test reps == article_order_matrix.(["(123,132,213)", "(123,132,231)", "(123,213,312)", "(123,231,312)"])
     @test [length(orbit(R)) for R in reps] == [36, 36, 36, 12]
     counts = [facet_counts(rank_matrix(R)) for R in reps]
     @test [c.facets for c in counts] == [28, 32, 29, 31]

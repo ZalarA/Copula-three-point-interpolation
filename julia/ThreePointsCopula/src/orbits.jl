@@ -168,7 +168,38 @@ distinct_order_orbits(d) =
 """
     s = order_string(R)
 
-Coordinate orders of the order matrix `R` in the notation of the article,
-for example `"(123,123,132)"`.
+Coordinate orders of the order matrix `R` as a matrix literal, one order per
+row, for example `"[1 2 3; 1 2 3; 1 3 2]"` for the article's `(123,123,132)`.
+The labels are separated, so labels with several digits are unambiguous.
 """
-order_string(R) = "(" * join((join(R[i, :]) for i in axes(R, 1)), ",") * ")"
+order_string(R) = "[" * join((join(R[i, :], " ") for i in axes(R, 1)), "; ") * "]"
+
+"Check if the string row is a permutation"
+is_per(row) = sort(row) == collect(1:length(row))
+
+"""
+    rows = parse_orders(s)
+
+Parse the coordinate orders `s` into a vector of label vectors, one per
+coordinate. `s` is a string with the orders separated by `;` and the labels
+within an order by spaces or commas, such as `"[1 2 3; 1 3 2; 2 1 3]"` (the
+format of `order_string`) or `"1,2,3; 1,3,2; 2,1,3"`, or a vector of such orders,
+such as `["1 2 3", "1 3 2", "2 1 3"]`.
+"""
+parse_orders(s::AbstractString) = parse_orders(split(strip(s, ['[', ']', ' ']), ';'))
+parse_orders(s::AbstractVector{<:AbstractString}) =
+    [parse.(Int, split(strip(w), r"[\s,]+")) for w in s]
+
+"""
+    R = order_matrix(rows)
+
+The order matrix with the coordinate orders `rows` (vectors of labels) as its
+rows. Every row must be a permutation of the same length. For a string `s`,
+`order_matrix(s) = order_matrix(parse_orders(s))` is the inverse of `order_string`.
+"""
+function order_matrix(rows::AbstractVector{<:AbstractVector{<:Integer}})
+    all(is_per, rows) || error("$rows is not a list of permutations")
+    allequal(length, rows) || error("orders of different lengths in $rows")
+    return permutedims(reduce(hcat, rows))
+end
+order_matrix(s::Union{AbstractString, AbstractVector{<:AbstractString}}) = order_matrix(parse_orders(s))

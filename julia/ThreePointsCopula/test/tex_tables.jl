@@ -18,9 +18,19 @@ const COUNT_TABLES = Dict(3 => "tab:counts", 4 => "tab:counts-n4", 5 => "tab:cou
 const EXTRAS_TABLES = Dict(3 => "tab:extras", 4 => "tab:extras-n4", 5 => "tab:extras-n5", 6 => "tab:extras-n6")
 
 """
+    R = article_order_matrix(s)
+
+Order matrix of the coordinate orders `s` in the compact notation of the article,
+e.g. `"(123,132,213)"`. Only valid for single-digit labels, as in the manuscript.
+"""
+article_order_matrix(s) =
+    order_matrix([parse.(Int, collect(w)) for w in split(strip(s, ['(', ')']), ',')])
+
+"""
     rows = tex_count_rows(n)
 
-Dictionary from the coordinate-order string, e.g. `"(123,132,213)"`, to
+Dictionary from the coordinate-order string (`order_string`, e.g.
+`"[1 2 3; 1 3 2; 2 1 3]"` for the printed `(123,132,213)`) to
 `(case, orbit, facets, baseline, additional)` for the rows of the count table of
 dimension `n`. The printed `Total` row, if any, must equal the column sums.
 """
@@ -30,8 +40,9 @@ function tex_count_rows(n, path = TEX_FILE)
     rows = Dict{String, NTuple{5, Int}}()
     for line in tex_table(COUNT_TABLES[n], path)
         if (m = match(row, line)) !== nothing
-            count(==(','), m[2]) + 1 == n || error("row $(m[2]) in the table of dimension $n")
-            rows[m[2]] = Tuple(parse.(Int, [m[1]; m.captures[3:6]]))
+            R = article_order_matrix(m[2])
+            size(R, 1) == n || error("row $(m[2]) in the table of dimension $n")
+            rows[order_string(R)] = Tuple(parse.(Int, [m[1]; m.captures[3:6]]))
         elseif (m = match(total, line)) !== nothing
             Tuple(parse.(Int, m.captures)) == Tuple(sum(r[k] for r in values(rows)) for k in 2:5) ||
                 error("printed totals of $(COUNT_TABLES[n]) differ from the column sums")
