@@ -160,7 +160,8 @@ or an order matrix. Return a named tuple with the fields
 - `orders`: the order string of `s`; `representative`: the canonical
   (lexicographically smallest) member of its orbit,
 - `orbit`: the orbit size; `facets`, `baseline`, `additional`: the facet counts of
-  Tables tab:counts and tab:counts-n4..n6,
+  Tables tab:counts and tab:counts-n4..n6; `unknown`: how many of the additional
+  facets are not among the theorem's inequalities (zero for a correct theorem),
 - `additional_facets`: the non-baseline facets as TeX inequalities in `δ_ij` and
   `q_p` (`tex_inequality`), in the labelling of `s`, not of the representative.
 """
@@ -173,6 +174,6 @@ function facet_summary(R::AbstractMatrix{<:Integer}; method = :cdd)
     extras = [x.normal for x in c.classified if x.family ∉ BASELINE]
     return (orders = order_string(R), representative = order_string(min_representative(o)),
             orbit = length(o), facets = c.facets, baseline = c.baseline,
-            additional = length(extras),
+            additional = length(extras), unknown = c.unknown,
             additional_facets = [tex_inequality(n, y) for y in extras])
 end
