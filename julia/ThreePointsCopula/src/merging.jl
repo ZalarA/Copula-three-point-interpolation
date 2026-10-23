@@ -13,14 +13,7 @@
 # A column is described by its value at each label (an affine form), its ranks and
 # its weight (1 for a single column, the sum of band totals for a group).
 
-const PERMS3 = let ps = Vector{Int}[], p = [1, 2, 3]
-    while p !== nothing
-        push!(ps, p)
-        p = next_per(p)
-    end
-    ps
-end
-
+const PERMS3 = all_per(3)
 const NMERGE = 40
 const MCONST = 37
 mvar(k) = (v = zeros(Int, NMERGE); v[k] = 1; v)

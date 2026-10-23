@@ -113,6 +113,20 @@ function next_per(p)
      reverse!(view(q, i+1:d))
      return q
 end
+"""
+    permutations = all_per(n)
+
+Calculate all permutation vectors for given natural number `n`.
+"""
+function all_per(n)
+    ps = Vector{Int}[]
+    p = collect(1:n)
+    while p !== nothing
+        push!(ps, p)
+        p = next_per(p)
+    end
+    ps
+end
 
 """
     r = rank_matrix(R)
